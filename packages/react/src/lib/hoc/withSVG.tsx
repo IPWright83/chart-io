@@ -2,6 +2,8 @@ import { logWarning } from "@chart-io/core";
 
 import React, { useRef } from "react";
 
+import { useSVGShapeStyle } from "../hooks/useShapeStyle";
+
 /**
  * Wraps a D3 layer to make it work as an SVG component
  * @param  WrappedComponent     The D3 layer to render to the SVG
@@ -20,6 +22,9 @@ const withSVG = <P extends object>(WrappedComponent: React.ComponentType<P>, cla
      */
     return function withSVG(props) {
         const layer = useRef(null);
+
+        // Draws any shapes the plot adds with the theme's shape style (e.g. rounded or sketched)
+        useSVGShapeStyle(layer);
 
         return (
             <g ref={layer} className={`g-${className}`}>

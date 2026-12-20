@@ -140,7 +140,7 @@ export const Basic = {
         sort: true,
         padding: 2,
     },
-    play: createSVGTest("polygon.funnel-segment", { clientX: 400, clientY: 150 }),
+    play: createSVGTest("path.funnel-segment", { clientX: 400, clientY: 150 }),
 };
 
 export const Canvas = {
@@ -159,7 +159,7 @@ export const AsPyramid = {
     args: {
         ...Basic.args,
     },
-    play: createSVGTest("polygon.funnel-segment", { clientX: 400, clientY: 150 }),
+    play: createSVGTest("path.funnel-segment", { clientX: 400, clientY: 150 }),
 };
 
 export const CustomOrder = {
@@ -170,5 +170,5 @@ export const CustomOrder = {
         data: unsortedData,
         sort: false,
     },
-    play: createSVGTest("polygon.funnel-segment", { clientX: 400, clientY: 150 }),
+    play: createSVGTest("path.funnel-segment", { clientX: 400, clientY: 150 }),
 };

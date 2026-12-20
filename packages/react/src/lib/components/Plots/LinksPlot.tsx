@@ -110,6 +110,7 @@ export function LinksPlot<L extends { source: unknown; target: unknown }>({
         const enter = join
             .enter()
             .append("path")
+            .attr("data-shape", "path")
             .attr("class", className)
             .attr("data-path-type", pathType)
             .attr("d", (link) => path({ ...link, source: link.target } as L))

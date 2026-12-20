@@ -91,7 +91,8 @@ export function RectsPlot<T>({
 
         const enter = join
             .enter()
-            .append("rect")
+            .append("path")
+            .attr("data-shape", "rect")
             .attr("class", className)
             .attr("x", (item) => x(item) + width(item) / 2)
             .attr("y", (item) => y(item) + height(item) / 2)

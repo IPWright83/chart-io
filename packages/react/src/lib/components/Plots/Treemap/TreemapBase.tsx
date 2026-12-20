@@ -202,7 +202,7 @@ export function TreemapBase({
         // D3 data join
         const join = d3
             .select(layer.current)
-            .selectAll<SVGRectElement, ITreemapNode>(".treemap-cell")
+            .selectAll<SVGPathElement, ITreemapNode>(".treemap-cell")
             .data(leaves, key as (node: ITreemapNode) => string);
 
         // Exit cells
@@ -211,7 +211,8 @@ export function TreemapBase({
         // Enter cells, collapsed to zero size at their final top-left corner so they grow into place
         const enter = join
             .enter()
-            .append("rect")
+            .append("path")
+            .attr("data-shape", "rect")
             .attr("class", "treemap-cell")
             .attr("x", (node) => plotLeft + node.x0)
             .attr("y", (node) => plotTop + node.y0)

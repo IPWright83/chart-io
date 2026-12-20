@@ -60,7 +60,7 @@ export interface IStackedDonutBaseProps {
     padAngle?: number;
     /**
      * The corner radius, in pixels, to apply to each slice
-     * @default 0
+     * @default The `cornerRadius` of the theme's `shape` style, or 0
      */
     cornerRadius?: number;
     /**
@@ -146,7 +146,7 @@ export function StackedDonutBase({
     outerRadius = 1,
     ringPadding = 2,
     padAngle = 0.01,
-    cornerRadius = 0,
+    cornerRadius: cornerRadiusProp,
     sort = false,
     colors,
     buildHierarchy = defaultBuildHierarchy,
@@ -161,6 +161,9 @@ export function StackedDonutBase({
     const width = useSelector((s: IState) => chartSelectors.dimensions.width(s));
     const height = useSelector((s: IState) => chartSelectors.dimensions.height(s));
     const theme = useSelector((s: IState) => chartSelectors.theme(s));
+
+    // Default to the corner radius of the theme's shape style (e.g. a rounded theme)
+    const cornerRadius = cornerRadiusProp ?? theme.shape?.cornerRadius ?? 0;
     const animationDuration = useSelector((s: IState) => chartSelectors.animationDuration(s));
     const { path: zoomPath, zoomTo } = useZoom(zoomable);
 
@@ -253,6 +256,7 @@ export function StackedDonutBase({
         const enter = join
             .enter()
             .append("path")
+            .attr("data-shape", "path")
             .attr("class", "pie-slice")
             .attr("data-path-type", "arc")
             .attr("transform", `translate(${cx}, ${cy})`)

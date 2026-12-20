@@ -86,7 +86,8 @@ export function GroupedBarBase({
         join.exit().remove();
         const enter = join
             .enter()
-            .append("rect")
+            .append("path")
+            .attr("data-shape", "rect")
             .attr("class", "bar")
             .attr("y", (d) => yScale(d[y]) + y1Scale(d.key) - offset)
             .attr("x", xScale.range()[0] as number)
@@ -97,6 +98,8 @@ export function GroupedBarBase({
 
         const update = join
             .merge(enter)
+            // Only the end of the bar representing the value is rounded
+            .attr("data-corners", (d) => (Number(d.value) < 0 ? "left" : "right"))
             .on("mouseover", function (event, datum) {
                 // istanbul ignore next
                 if (!interactive) return;
@@ -135,7 +138,7 @@ export function GroupedBarBase({
             .duration(animationDuration / 2)
             .delay(animationDuration / 2)
             .attr("width", (d) => xScale(d.value as INumericValue) - (xScale.range()[0] as number))
-            .attr("x", () => xScale.range()[0] as number) as d3.Transition<SVGRectElement, { key: string; value: IValue; }, SVGGElement, IDatum>;
+            .attr("x", () => xScale.range()[0] as number) as d3.Transition<SVGPathElement, { key: string; value: IValue; }, SVGGElement, IDatum>;
 
         renderCanvas(canvas, renderVirtualCanvas, width, height, update);
     }, [y, xs, data, xScale, yScale, layer, animationDuration, onMouseOver, onMouseOut, onClick, onDatumContextMenu]);

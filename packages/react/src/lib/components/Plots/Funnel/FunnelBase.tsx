@@ -163,7 +163,7 @@ export function FunnelBase({
         // D3 data join
         const join = d3
             .select(layer.current)
-            .selectAll<SVGPolygonElement, IDatum>(".funnel-segment")
+            .selectAll<SVGPathElement, IDatum>(".funnel-segment")
             .data(rows, (d) => `${d[category]}`);
 
         // Exit segments
@@ -172,7 +172,8 @@ export function FunnelBase({
         // Enter segments, collapsed to a zero-width vertical line so they grow outwards into place
         const enter = join
             .enter()
-            .append("polygon")
+            .append("path")
+            .attr("data-shape", "polygon")
             .attr("class", "funnel-segment")
             .attr("points", (d) => {
                 const { y0, y1 } = layoutByKey.get(`${d[category]}`);

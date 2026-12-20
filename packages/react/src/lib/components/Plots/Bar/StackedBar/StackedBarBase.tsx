@@ -100,7 +100,8 @@ export function StackedBarBase({
         join.exit().remove();
         const enter = join
             .enter()
-            .append("rect")
+            .append("path")
+            .attr("data-shape", "rect")
             .attr("class", "bar")
             .attr("x", () => xScale.range()[0] as number)
             .attr("y", (d) => yScale(d.data[y]) - offset)
@@ -114,6 +115,8 @@ export function StackedBarBase({
 
         const update = join
             .merge(enter)
+            // Only the outer end of the whole stack is rounded
+            .attr("data-corners", (d, i, elements) => (getParentKey(elements[i] as Element) === xs[xs.length - 1] ? "right" : "none"))
             .style("opacity", theme.series.opacity)
             .on("mouseover", function (event: MouseEvent, d) {
                 // istanbul ignore next

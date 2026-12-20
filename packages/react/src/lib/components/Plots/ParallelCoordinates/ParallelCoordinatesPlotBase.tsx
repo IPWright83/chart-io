@@ -73,10 +73,10 @@ export interface IParallelCoordinatesPlotBaseProps {
 }
 
 /**
- * Renders a `<ParallelCoordinates>`'s rows as polylines, one per row, with Canvas support. A plain
- * `<polyline>` (rather than an SVG `<path>`) is used for each row, since it's a straight-segment line
- * through a handful of known points, keeping the Canvas side a simple point list to walk (see
- * `renderPolyline`) rather than needing to parse/replay path commands.
+ * Renders a `<ParallelCoordinates>`'s rows as polylines, one per row, with Canvas support. Each row is a
+ * `polyline` shape (a `<path>` with `data-shape="polyline"` and a `points` attribute), since it's a
+ * straight-segment line through a handful of known points, keeping the Canvas side a simple point list to
+ * walk (see `renderPolyline`). The shape's path is generated from its points, using the theme's shape style.
  *
  * Only draws the lines - the axes (ticks, labels and brushes) are separate `<ParallelAxis>` components
  * rendered directly on the chart alongside this plot, the same way `<XYChart>` composes `<Line>`
@@ -181,7 +181,12 @@ export function ParallelCoordinatesPlotBase({
 
         join.exit().remove();
 
-        const enter = join.enter().append("polyline").attr("class", "parallel-coordinates-line").style("fill", "none");
+        const enter = join
+            .enter()
+            .append("path")
+            .attr("data-shape", "polyline")
+            .attr("class", "parallel-coordinates-line")
+            .style("fill", "none");
 
         const update = enter
             .merge(join as any)

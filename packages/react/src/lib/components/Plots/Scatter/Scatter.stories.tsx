@@ -141,7 +141,7 @@ export const Basic = {
     y: "Total Profit",
     x: "Units Sold",
   },
-  play: createSVGTest("circle", { clientX: 773, clientY: 227 }),
+  play: createSVGTest('path[data-shape="circle"]', { clientX: 773, clientY: 227 }),
 };
 
 export const Radius = {

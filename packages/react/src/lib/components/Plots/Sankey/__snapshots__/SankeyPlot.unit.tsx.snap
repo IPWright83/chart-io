@@ -10,6 +10,7 @@ exports[`SankeyPlot using SVG should render correctly 1`] = `
         class="sankey-link"
         d="M16,58.75C100,58.75,100,63.219679112075276,184,63.219679112075276"
         data-path-type="link"
+        data-shape="path"
         data-x0="16"
         data-x1="184"
         data-y0="58.75"
@@ -20,6 +21,7 @@ exports[`SankeyPlot using SVG should render correctly 1`] = `
         class="sankey-link"
         d="M16,164.75C100,164.75,100,157.21967911207528,184,157.21967911207528"
         data-path-type="link"
+        data-shape="path"
         data-x0="16"
         data-x1="184"
         data-y0="164.75"
@@ -30,8 +32,10 @@ exports[`SankeyPlot using SVG should render correctly 1`] = `
     <g
       class="g-plot sankey-nodes"
     >
-      <rect
+      <path
         class="sankey-node"
+        d="M0,0h16v117.5h-16Z"
+        data-shape="rect"
         height="117.49999999999999"
         rx="0"
         ry="0"
@@ -40,8 +44,10 @@ exports[`SankeyPlot using SVG should render correctly 1`] = `
         x="0"
         y="0"
       />
-      <rect
+      <path
         class="sankey-node"
+        d="M184,4.47h16v188h-16Z"
+        data-shape="rect"
         height="187.99999999999997"
         rx="0"
         ry="0"
@@ -50,8 +56,10 @@ exports[`SankeyPlot using SVG should render correctly 1`] = `
         x="184"
         y="4.469679112075278"
       />
-      <rect
+      <path
         class="sankey-node"
+        d="M0,129.5h16v70.5h-16Z"
+        data-shape="rect"
         height="70.49999999999997"
         rx="0"
         ry="0"

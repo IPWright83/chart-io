@@ -38,7 +38,7 @@ describe("SankeyPlot", () => {
             await wait();
 
             // Coal, Gas and (the shared) Electricity
-            expect(container.querySelectorAll("rect.sankey-node").length).toBe(3);
+            expect(container.querySelectorAll("path.sankey-node").length).toBe(3);
             // Coal -> Electricity, Gas -> Electricity
             expect(container.querySelectorAll("path.sankey-link").length).toBe(2);
         });
@@ -78,7 +78,7 @@ describe("SankeyPlot", () => {
             await wait();
 
             expect(customBuildSankeyGraph).toHaveBeenCalledWith(data, ["source", "destination"], "amount", "Sankey");
-            expect(container.querySelectorAll("rect.sankey-node").length).toBe(3);
+            expect(container.querySelectorAll("path.sankey-node").length).toBe(3);
         });
 
         describe("should handle events on a node", () => {
@@ -92,7 +92,7 @@ describe("SankeyPlot", () => {
 
                 jest.spyOn(store, "dispatch");
 
-                testMouseOver(container, "rect.sankey-node", onMouseOver, { source: "Coal" });
+                testMouseOver(container, "path.sankey-node", onMouseOver, { source: "Coal" });
 
                 const dispatchCalls = (store.dispatch as jest.Mock).mock.calls.map((c) => c[0].type);
 
@@ -111,7 +111,7 @@ describe("SankeyPlot", () => {
                     data,
                 });
 
-                await testMouseClick(container, "rect.sankey-node", onClick, { source: "Coal" });
+                await testMouseClick(container, "path.sankey-node", onClick, { source: "Coal" });
             });
         });
 

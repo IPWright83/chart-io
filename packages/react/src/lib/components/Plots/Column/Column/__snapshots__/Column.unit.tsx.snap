@@ -7,16 +7,22 @@ exports[`Column using SVG should render correctly 1`] = `
       class="g-plot column"
       clip-path="url(#clip-path-test)"
     >
-      <rect
+      <path
         class="column"
+        d="M0,100h50v0h-50Z"
+        data-corners="top"
+        data-shape="rect"
         height="0"
         style="fill: rgba(153, 193, 220, 0.7); opacity: 0.7;"
         width="50"
         x="0"
         y="100"
       />
-      <rect
+      <path
         class="column"
+        d="M50,100h50v0h-50Z"
+        data-corners="top"
+        data-shape="rect"
         height="0"
         style="fill: rgba(153, 193, 220, 0.7); opacity: 0.7;"
         width="50"

@@ -60,7 +60,7 @@ export function ColumnBase({
         // D3 data join
         const join = d3
             .select(layer.current)
-            .selectAll<SVGRectElement, any>(".column")
+            .selectAll<SVGPathElement, any>(".column")
             .data(data, (d) => d[x]?.toString());
 
         // Exit bars
@@ -69,7 +69,8 @@ export function ColumnBase({
         // Enter bars
         const enter = join
             .enter()
-            .append("rect")
+            .append("path")
+            .attr("data-shape", "rect")
             .attr("class", "column")
             // @ts-ignore: TODO: Need to work out casting
             .attr("x", (d) => xScale(d[x]) - offset)
@@ -81,6 +82,8 @@ export function ColumnBase({
         // Update new and existing points
         const update = enter
             .merge(join)
+            // Only the end of the column representing the value is rounded
+            .attr("data-corners", (d) => (Number(d[y]) < 0 ? "bottom" : "top"))
             .style("opacity", theme.series.opacity)
             .on("mouseover", function (event, datum) {
                 // istanbul ignore next

@@ -6,8 +6,10 @@ exports[`TreemapPlot using SVG should render an N-level hierarchy correctly 1`] 
     <g
       class="g-plot treemap"
     >
-      <rect
+      <path
         class="treemap-cell"
+        d="M0,0h99v99h-99Z"
+        data-shape="rect"
         height="99"
         rx="0"
         ry="0"
@@ -16,8 +18,10 @@ exports[`TreemapPlot using SVG should render an N-level hierarchy correctly 1`] 
         x="0"
         y="0"
       />
-      <rect
+      <path
         class="treemap-cell"
+        d="M101,0h99v99h-99Z"
+        data-shape="rect"
         height="99"
         rx="0"
         ry="0"
@@ -26,8 +30,10 @@ exports[`TreemapPlot using SVG should render an N-level hierarchy correctly 1`] 
         x="101"
         y="0"
       />
-      <rect
+      <path
         class="treemap-cell"
+        d="M0,101h200v99h-200Z"
+        data-shape="rect"
         height="99"
         rx="0"
         ry="0"
@@ -47,8 +53,10 @@ exports[`TreemapPlot using SVG should render correctly 1`] = `
     <g
       class="g-plot treemap"
     >
-      <rect
+      <path
         class="treemap-cell"
+        d="M0,0h99v99h-99Z"
+        data-shape="rect"
         height="99"
         rx="0"
         ry="0"
@@ -57,8 +65,10 @@ exports[`TreemapPlot using SVG should render correctly 1`] = `
         x="0"
         y="0"
       />
-      <rect
+      <path
         class="treemap-cell"
+        d="M101,0h99v99h-99Z"
+        data-shape="rect"
         height="99"
         rx="0"
         ry="0"
@@ -67,8 +77,10 @@ exports[`TreemapPlot using SVG should render correctly 1`] = `
         x="101"
         y="0"
       />
-      <rect
+      <path
         class="treemap-cell"
+        d="M0,101h200v99h-200Z"
+        data-shape="rect"
         height="99"
         rx="0"
         ry="0"

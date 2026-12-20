@@ -97,7 +97,7 @@ export const Basic = {
         categories: ["continent", "sector"],
         value: "gdp",
     },
-    play: createSVGTest("rect.sankey-node", { clientX: 150, clientY: 150 }),
+    play: createSVGTest("path.sankey-node", { clientX: 150, clientY: 150 }),
 };
 
 export const Canvas = {
@@ -117,5 +117,5 @@ export const ThreeColumn = {
         ...Basic.args,
         categories: ["continent", "country", "sector"],
     },
-    play: createSVGTest("rect.sankey-node", { clientX: 150, clientY: 150 }),
+    play: createSVGTest("path.sankey-node", { clientX: 150, clientY: 150 }),
 };

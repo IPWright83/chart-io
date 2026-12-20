@@ -53,7 +53,7 @@ describe("TreemapPlot", () => {
             await wait();
 
             // 3 leaf products (Widgets/Gadgets under North, Widgets under South), no group cells
-            expect(container.querySelectorAll("rect.treemap-cell").length).toBe(3);
+            expect(container.querySelectorAll("path.treemap-cell").length).toBe(3);
         });
 
         it("should render an N-level hierarchy correctly", async () => {
@@ -83,7 +83,7 @@ describe("TreemapPlot", () => {
             await wait();
 
             expect(customBuildHierarchy).toHaveBeenCalledWith(data, ["region", "product"], "sales", false, "Treemap");
-            expect(container.querySelectorAll("rect.treemap-cell").length).toBe(3);
+            expect(container.querySelectorAll("path.treemap-cell").length).toBe(3);
         });
 
         describe("should handle event", () => {
@@ -97,7 +97,7 @@ describe("TreemapPlot", () => {
 
                 jest.spyOn(store, "dispatch");
 
-                testMouseOver(container, "rect.treemap-cell", onMouseOver, expectedDatum);
+                testMouseOver(container, "path.treemap-cell", onMouseOver, expectedDatum);
 
                 const dispatchCalls = (store.dispatch as jest.Mock).mock.calls.map((c) => c[0].type);
 
@@ -120,7 +120,7 @@ describe("TreemapPlot", () => {
 
                 jest.spyOn(store, "dispatch");
 
-                await testMouseClick(container, "rect.treemap-cell:last-of-type", onClick, {
+                await testMouseClick(container, "path.treemap-cell:last-of-type", onClick, {
                     region: "South",
                     product: "Widgets",
                     sales: 10,
@@ -143,7 +143,7 @@ describe("TreemapPlot", () => {
 
                 await wait();
 
-                const firstCell = container.querySelector("rect.treemap-cell");
+                const firstCell = container.querySelector("path.treemap-cell");
                 firstCell.dispatchEvent(new MouseEvent("click", { bubbles: true }));
 
                 expect(store.dispatch).toHaveBeenCalledWith(expect.objectContaining({ payload: ["North"] }));
@@ -169,7 +169,7 @@ describe("TreemapPlot", () => {
 
                 await wait();
 
-                const firstCell = container.querySelector("rect.treemap-cell");
+                const firstCell = container.querySelector("path.treemap-cell");
                 firstCell.dispatchEvent(new MouseEvent("click", { bubbles: true }));
 
                 expect(store.dispatch).toHaveBeenCalledWith(expect.objectContaining({ payload: [] }));
@@ -194,7 +194,7 @@ describe("TreemapPlot", () => {
 
                 await wait();
 
-                const cells = Array.from(container.querySelectorAll("rect.treemap-cell"));
+                const cells = Array.from(container.querySelectorAll("path.treemap-cell"));
                 expect(cells.length).toBeGreaterThan(0);
 
                 for (const cell of cells) {

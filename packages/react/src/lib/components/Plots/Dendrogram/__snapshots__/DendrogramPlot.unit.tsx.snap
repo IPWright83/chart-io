@@ -10,6 +10,7 @@ exports[`DendrogramPlot using SVG should render correctly 1`] = `
         class="dendrogram-link"
         d="M0,110C30,110,30,60,60,60"
         data-path-type="link"
+        data-shape="path"
         data-x0="0"
         data-x1="60"
         data-y0="110.00000000000001"
@@ -20,6 +21,7 @@ exports[`DendrogramPlot using SVG should render correctly 1`] = `
         class="dendrogram-link"
         d="M0,110C30,110,30,160,60,160"
         data-path-type="link"
+        data-shape="path"
         data-x0="0"
         data-x1="60"
         data-y0="110.00000000000001"
@@ -30,6 +32,7 @@ exports[`DendrogramPlot using SVG should render correctly 1`] = `
         class="dendrogram-link"
         d="M60,60C90,60,90,40,120,40"
         data-path-type="link"
+        data-shape="path"
         data-x0="60"
         data-x1="120"
         data-y0="60"
@@ -40,6 +43,7 @@ exports[`DendrogramPlot using SVG should render correctly 1`] = `
         class="dendrogram-link"
         d="M60,60C90,60,90,80,120,80"
         data-path-type="link"
+        data-shape="path"
         data-x0="60"
         data-x1="120"
         data-y0="60"
@@ -50,6 +54,7 @@ exports[`DendrogramPlot using SVG should render correctly 1`] = `
         class="dendrogram-link"
         d="M60,160C90,160,90,160,120,160"
         data-path-type="link"
+        data-shape="path"
         data-x0="60"
         data-x1="120"
         data-y0="160"
@@ -60,38 +65,48 @@ exports[`DendrogramPlot using SVG should render correctly 1`] = `
     <g
       class="g-plot dendrogram-nodes"
     >
-      <circle
+      <path
         class="dendrogram-node"
         cx="60"
         cy="60"
+        d="M56,60A4,4 0 1 0 64,60A4,4 0 1 0 56,60Z"
+        data-shape="circle"
         r="4"
         style="fill: #99c1dc; cursor: pointer;"
       />
-      <circle
+      <path
         class="dendrogram-node"
         cx="60"
         cy="160"
+        d="M56,160A4,4 0 1 0 64,160A4,4 0 1 0 56,160Z"
+        data-shape="circle"
         r="4"
         style="fill: #fc998e; cursor: pointer;"
       />
-      <circle
+      <path
         class="dendrogram-node"
         cx="120"
         cy="40"
+        d="M116,40A4,4 0 1 0 124,40A4,4 0 1 0 116,40Z"
+        data-shape="circle"
         r="4"
         style="fill: rgb(153, 193, 220); cursor: default;"
       />
-      <circle
+      <path
         class="dendrogram-node"
         cx="120"
         cy="80"
+        d="M116,80A4,4 0 1 0 124,80A4,4 0 1 0 116,80Z"
+        data-shape="circle"
         r="4"
         style="fill: rgb(198, 220, 235); cursor: default;"
       />
-      <circle
+      <path
         class="dendrogram-node"
         cx="120"
         cy="160"
+        d="M116,160A4,4 0 1 0 124,160A4,4 0 1 0 116,160Z"
+        data-shape="circle"
         r="4"
         style="fill: rgb(252, 153, 142); cursor: default;"
       />

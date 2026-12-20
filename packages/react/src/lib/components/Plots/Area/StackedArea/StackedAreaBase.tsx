@@ -1,4 +1,4 @@
-import { chartSelectors, d3, ensureNoScaleOverflow, interpolateMultiPath, IState } from "@chart-io/core";
+import { chartSelectors, d3, ensureNoScaleOverflow, interpolateMultiPath, IState, renderCanvasPath } from "@chart-io/core";
 import type { IColor, IEventPlotProps } from "@chart-io/core";
 
 import { useMemo } from "react";
@@ -73,7 +73,6 @@ export function StackedAreaBase({
         // Handle Canvas rendering
         if (canvas) {
             const context = canvas.getContext("2d");
-            areaShape.context(context);
 
             // Create a join with a faux dom element to work out the areas we care about
             const join = d3.select(document.createElement("custom")).selectAll("path").data(stackedData);
@@ -86,15 +85,12 @@ export function StackedAreaBase({
                 fillColor.opacity = theme.series.opacity;
                 const strokeColor = fillColor.darker();
 
-                context.beginPath();
-
+                // Draw each series using the theme's shape style
                 // @ts-ignore: TODO: Not sure how to fix this
-                areaShape(d);
-
-                context.fillStyle = fillColor.toString();
-                context.strokeStyle = strokeColor.toString();
-                context.fill();
-                context.stroke();
+                renderCanvasPath(context, `area-${d.key}`, areaShape(d), {
+                    fill: fillColor.toString(),
+                    stroke: strokeColor.toString(),
+                });
             });
 
             return;

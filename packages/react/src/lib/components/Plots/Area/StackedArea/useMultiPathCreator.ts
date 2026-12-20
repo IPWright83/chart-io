@@ -66,6 +66,7 @@ export function useMultiPathCreator(
 
         join.enter()
             .append("path")
+            .attr("data-shape", "path")
             .datum((d) => d)
             .attr("class", "area")
             // @ts-ignore: TODO: Not sure how to fix this

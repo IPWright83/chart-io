@@ -210,9 +210,10 @@ export function RadarSeriesBase({
         // since in Canvas mode the "layer" is a detached, non-namespaced HTML element instead
         const enter = join
             .enter()
-            .append(function (this: Element, d) {
-                return document.createElementNS(this.namespaceURI, d.type === "shape" ? "polygon" : "circle");
+            .append(function (this: Element) {
+                return document.createElementNS(this.namespaceURI, "path");
             })
+            .attr("data-shape", (d) => (d.type === "shape" ? "polygon" : "circle"))
             .attr("class", (d) => `radar-element radar-${d.type}`);
 
         // Update new and existing elements

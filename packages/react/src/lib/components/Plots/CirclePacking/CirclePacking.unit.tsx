@@ -18,7 +18,7 @@ describe("CirclePacking", () => {
 
         await wait();
 
-        expect(container.querySelectorAll("circle.circle-packing-node").length).toBe(5);
+        expect(container.querySelectorAll("path.circle-packing-node").length).toBe(5);
     });
 
     it("should show a breadcrumb once zoomed in, when both zoomable and breadcrumb are set", async () => {
@@ -39,7 +39,7 @@ describe("CirclePacking", () => {
 
         expect(container.querySelector(".zoom-breadcrumb")).toBeNull();
 
-        const firstNode = container.querySelector("circle.circle-packing-node");
+        const firstNode = container.querySelector("path.circle-packing-node");
         firstNode.dispatchEvent(new MouseEvent("click", { bubbles: true }));
 
         await wait();

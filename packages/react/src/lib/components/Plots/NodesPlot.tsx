@@ -99,7 +99,8 @@ export function NodesPlot<T>({
 
         const enter = join
             .enter()
-            .append("circle")
+            .append("path")
+            .attr("data-shape", "circle")
             .attr("class", className)
             .attr("cx", (item) => cx(item))
             .attr("cy", (item) => cy(item))

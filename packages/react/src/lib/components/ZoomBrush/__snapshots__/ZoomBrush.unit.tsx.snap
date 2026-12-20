@@ -29,11 +29,13 @@ exports[`ZoomBrush renders if not required for the given plots 1`] = `
           <path
             class="line"
             d="M25,25L50,50                      "
+            data-shape="path"
             style="fill: none; pointer-events: none; stroke: rgb(153, 193, 220); stroke-width: 2px;"
           />
           <path
             class="line"
             d="M0,0L100,0"
+            data-shape="path"
             style="fill: none; pointer-events: none;"
           />
         </g>

@@ -85,7 +85,7 @@ describe("RadarSeries", () => {
             });
 
             jest.spyOn(store, "dispatch");
-            testMouseOver(container, "circle.radar-marker", onMouseOver, expectedDatum);
+            testMouseOver(container, "path.radar-marker", onMouseOver, expectedDatum);
 
             const addTooltipItemCall = (store.dispatch as jest.Mock).mock.calls.find(
                 (c) => c[0].type === "event/addTooltipItem",
@@ -127,7 +127,7 @@ describe("RadarSeries", () => {
 
             await wait();
             jest.spyOn(store, "dispatch");
-            testMouseOver(container, "circle.radar-marker", onMouseOver, expectedDatum);
+            testMouseOver(container, "path.radar-marker", onMouseOver, expectedDatum);
 
             const addTooltipItemCall = (store.dispatch as jest.Mock).mock.calls.find(
                 (c) => c[0].type === "event/addTooltipItem",
@@ -171,7 +171,7 @@ describe("RadarSeries", () => {
 
             await wait();
             jest.spyOn(store, "dispatch");
-            testMouseOver(container, "circle.radar-marker", onMouseOver, expectedDatum);
+            testMouseOver(container, "path.radar-marker", onMouseOver, expectedDatum);
 
             const addTooltipItemCall = (store.dispatch as jest.Mock).mock.calls.find(
                 (c) => c[0].type === "event/addTooltipItem",
@@ -209,7 +209,7 @@ describe("RadarSeries", () => {
                 });
 
                 jest.spyOn(store, "dispatch");
-                testMouseOver(container, "circle.radar-marker", onMouseOver, expectedDatum);
+                testMouseOver(container, "path.radar-marker", onMouseOver, expectedDatum);
 
                 const dispatchCalls = (store.dispatch as jest.Mock).mock.calls.map((c) => c[0].type);
 
@@ -238,7 +238,7 @@ describe("RadarSeries", () => {
                     scales,
                 });
 
-                testMouseExit(container, "circle.radar-marker", onMouseOut, expectedDatum);
+                testMouseExit(container, "path.radar-marker", onMouseOut, expectedDatum);
             });
 
             it("click correctly", async () => {
@@ -252,7 +252,7 @@ describe("RadarSeries", () => {
                     scales,
                 });
 
-                testMouseClick(container, "circle.radar-marker", onClick, expectedDatum);
+                testMouseClick(container, "path.radar-marker", onClick, expectedDatum);
             });
         });
     });

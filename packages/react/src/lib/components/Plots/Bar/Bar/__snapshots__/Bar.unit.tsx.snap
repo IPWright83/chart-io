@@ -7,16 +7,22 @@ exports[`Bar using SVG should render correctly 1`] = `
       class="g-plot bar"
       clip-path="url(#clip-path-test)"
     >
-      <rect
+      <path
         class="bar"
+        d="M0,0h0v50h0Z"
+        data-corners="right"
+        data-shape="rect"
         height="50"
         style="fill: rgba(153, 193, 220, 0.7); opacity: 0.7;"
         width="0"
         x="0"
         y="0"
       />
-      <rect
+      <path
         class="bar"
+        d="M0,50h0v50h0Z"
+        data-corners="right"
+        data-shape="rect"
         height="50"
         style="fill: rgba(153, 193, 220, 0.7); opacity: 0.7;"
         width="0"

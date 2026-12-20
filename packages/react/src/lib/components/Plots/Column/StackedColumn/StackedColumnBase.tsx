@@ -96,7 +96,8 @@ export function StackedColumnBase({
         join.exit().remove();
         const enter = join
             .enter()
-            .append("rect")
+            .append("path")
+            .attr("data-shape", "rect")
             .attr("class", "column")
             .attr("x", (d) => xScale(d.data[x]) - offset)
             .attr("y", () => yScale.range()[0] as number)
@@ -110,6 +111,8 @@ export function StackedColumnBase({
 
         const update = join
             .merge(enter)
+            // Only the outer end of the whole stack is rounded
+            .attr("data-corners", (d, i, elements) => (getParentKey(elements[i] as Element) === ys[ys.length - 1] ? "top" : "none"))
             .style("opacity", theme.series.opacity)
             .on("mouseover", function (event: MouseEvent, d) {
                 // istanbul ignore next

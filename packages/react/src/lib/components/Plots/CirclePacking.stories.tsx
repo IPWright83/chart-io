@@ -88,7 +88,7 @@ export const Basic = {
         zoomable: false,
         breadcrumb: false,
     },
-    play: createSVGTest("circle.circle-packing-node", { clientX: 150, clientY: 300 }),
+    play: createSVGTest("path.circle-packing-node", { clientX: 150, clientY: 300 }),
 };
 
 export const Canvas = {
@@ -107,7 +107,7 @@ export const ThreeLevel = {
         ...Basic.args,
         categories: ["continent", "country", "sector"],
     },
-    play: createSVGTest("circle.circle-packing-node", { clientX: 150, clientY: 300 }),
+    play: createSVGTest("path.circle-packing-node", { clientX: 150, clientY: 300 }),
 };
 
 export const Zoomable = {
@@ -119,5 +119,5 @@ export const Zoomable = {
         zoomable: true,
         breadcrumb: true,
     },
-    play: createSVGTest("circle.circle-packing-node", { clientX: 150, clientY: 300 }),
+    play: createSVGTest("path.circle-packing-node", { clientX: 150, clientY: 300 }),
 };

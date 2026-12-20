@@ -112,7 +112,7 @@ export const Basic = {
         zoomable: false,
         breadcrumb: false,
     },
-    play: createSVGTest("rect.treemap-cell", { clientX: 150, clientY: 150 }),
+    play: createSVGTest("path.treemap-cell", { clientX: 150, clientY: 150 }),
 };
 
 export const Canvas = {
@@ -132,7 +132,7 @@ export const ThreeLevel = {
         ...Basic.args,
         categories: ["continent", "country", "sector"],
     },
-    play: createSVGTest("rect.treemap-cell", { clientX: 150, clientY: 150 }),
+    play: createSVGTest("path.treemap-cell", { clientX: 150, clientY: 150 }),
 };
 
 export const DeepTreemap = {
@@ -143,7 +143,7 @@ export const DeepTreemap = {
         categories: ["continent", "country", "sector", "half"],
         data: fourLevelData,
     },
-    play: createSVGTest("rect.treemap-cell", { clientX: 150, clientY: 150 }),
+    play: createSVGTest("path.treemap-cell", { clientX: 150, clientY: 150 }),
 };
 
 export const Zoomable = {
@@ -155,5 +155,5 @@ export const Zoomable = {
         zoomable: true,
         breadcrumb: true,
     },
-    play: createSVGTest("rect.treemap-cell", { clientX: 150, clientY: 150 }),
+    play: createSVGTest("path.treemap-cell", { clientX: 150, clientY: 150 }),
 };

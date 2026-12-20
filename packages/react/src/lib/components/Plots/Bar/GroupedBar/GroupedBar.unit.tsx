@@ -60,7 +60,7 @@ describe("GroupedColumn", () => {
                 });
 
                 jest.spyOn(store, "dispatch");
-                testMouseOver(container, "rect", onMouseOver, expectedDatum);
+                testMouseOver(container, 'path[data-shape="rect"]', onMouseOver, expectedDatum);
 
                 const dispatchCalls = (store.dispatch as jest.Mock).mock.calls.map((c) => c[0].type);
 
@@ -85,7 +85,7 @@ describe("GroupedColumn", () => {
                 });
 
                 jest.spyOn(store, "dispatch");
-                testMouseExit(container, "rect", onMouseOut, expectedDatum);
+                testMouseExit(container, 'path[data-shape="rect"]', onMouseOut, expectedDatum);
 
                 const dispatchCalls = (store.dispatch as jest.Mock).mock.calls.map((c) => c[0].type);
 
@@ -115,7 +115,7 @@ describe("GroupedColumn", () => {
                 });
 
                 jest.spyOn(store, "dispatch");
-                testMouseClick(container, "rect", onClick, expectedDatum);
+                testMouseClick(container, 'path[data-shape="rect"]', onClick, expectedDatum);
             });
 
             it("left-click opens a datum context menu for the whole row, not just this bar's composite", async () => {
@@ -126,7 +126,7 @@ describe("GroupedColumn", () => {
                 });
 
                 jest.spyOn(store, "dispatch");
-                fireEvent.click(container.querySelector("rect"), { clientX: 42, clientY: 24 });
+                fireEvent.click(container.querySelector('path[data-shape="rect"]'), { clientX: 42, clientY: 24 });
 
                 // The whole (unspread) row - data[0] - not `expectedDatum` (this bar's own composite
                 // with `key`/`value` flattened in), since hiding it should remove the row's other

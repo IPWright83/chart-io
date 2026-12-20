@@ -19,7 +19,7 @@ describe("ParallelCoordinates", () => {
 
         await wait();
 
-        expect(container.querySelectorAll("polyline.parallel-coordinates-line").length).toBe(data.length);
+        expect(container.querySelectorAll("path.parallel-coordinates-line").length).toBe(data.length);
         expect(container.querySelectorAll("g.parallel-coordinates-axis").length).toBe(dimensions.length);
     });
 
@@ -87,7 +87,7 @@ describe("ParallelCoordinates", () => {
 
         await wait();
 
-        fireEvent.mouseOver(container.querySelector("polyline.parallel-coordinates-line"));
+        fireEvent.mouseOver(container.querySelector("path.parallel-coordinates-line"));
         await wait();
 
         expect(container.querySelector(".chart-io.tooltip")).toBeNull();
@@ -107,7 +107,7 @@ describe("ParallelCoordinates", () => {
 
         await wait();
 
-        fireEvent.mouseOver(container.querySelector("polyline.parallel-coordinates-line"));
+        fireEvent.mouseOver(container.querySelector("path.parallel-coordinates-line"));
         await wait();
 
         expect(container.querySelector(".chart-io.tooltip")).not.toBeNull();

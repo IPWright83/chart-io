@@ -24,6 +24,7 @@ export * from "./IScale";
 export * from "./IScaleMode";
 export * from "./IScaleType";
 export * from "./IShape";
+export * from "./IShapeStyle";
 export * from "./ISizeLegend";
 export * from "./ITheme";
 export * from "./ITitleProps";

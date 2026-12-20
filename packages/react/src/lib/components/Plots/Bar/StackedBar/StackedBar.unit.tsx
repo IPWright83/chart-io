@@ -57,7 +57,7 @@ describe("StackedBar", () => {
                 });
 
                 jest.spyOn(store, "dispatch");
-                testMouseOver(container, "rect", onMouseOver, expectedDatum);
+                testMouseOver(container, 'path[data-shape="rect"]', onMouseOver, expectedDatum);
 
                 const dispatchCalls = (store.dispatch as jest.Mock).mock.calls.map((c) => c[0].type);
 
@@ -82,7 +82,7 @@ describe("StackedBar", () => {
                 });
 
                 jest.spyOn(store, "dispatch");
-                testMouseExit(container, "rect", onMouseOut, expectedDatum);
+                testMouseExit(container, 'path[data-shape="rect"]', onMouseOut, expectedDatum);
 
                 const dispatchCalls = (store.dispatch as jest.Mock).mock.calls.map((c) => c[0].type);
 
@@ -113,7 +113,7 @@ describe("StackedBar", () => {
                 });
 
                 jest.spyOn(store, "dispatch");
-                testMouseClick(container, "rect", onClick, expectedDatum);
+                testMouseClick(container, 'path[data-shape="rect"]', onClick, expectedDatum);
             });
         });
 

@@ -16,6 +16,7 @@ exports[`RadialDendrogramPlot using SVG should render correctly 1`] = `
         data-path-type="link-radial"
         data-radius0="0"
         data-radius1="20"
+        data-shape="path"
         style="fill: none; stroke: #333333; stroke-opacity: 0.4;"
         transform="translate(100, 100)"
       />
@@ -29,6 +30,7 @@ exports[`RadialDendrogramPlot using SVG should render correctly 1`] = `
         data-path-type="link-radial"
         data-radius0="0"
         data-radius1="20"
+        data-shape="path"
         style="fill: none; stroke: #333333; stroke-opacity: 0.4;"
         transform="translate(100, 100)"
       />
@@ -42,6 +44,7 @@ exports[`RadialDendrogramPlot using SVG should render correctly 1`] = `
         data-path-type="link-radial"
         data-radius0="20"
         data-radius1="40"
+        data-shape="path"
         style="fill: none; stroke: #333333; stroke-opacity: 0.4;"
         transform="translate(100, 100)"
       />
@@ -55,6 +58,7 @@ exports[`RadialDendrogramPlot using SVG should render correctly 1`] = `
         data-path-type="link-radial"
         data-radius0="20"
         data-radius1="40"
+        data-shape="path"
         style="fill: none; stroke: #333333; stroke-opacity: 0.4;"
         transform="translate(100, 100)"
       />
@@ -68,6 +72,7 @@ exports[`RadialDendrogramPlot using SVG should render correctly 1`] = `
         data-path-type="link-radial"
         data-radius0="20"
         data-radius1="40"
+        data-shape="path"
         style="fill: none; stroke: #333333; stroke-opacity: 0.4;"
         transform="translate(100, 100)"
       />
@@ -75,38 +80,48 @@ exports[`RadialDendrogramPlot using SVG should render correctly 1`] = `
     <g
       class="g-plot radial-dendrogram-nodes"
     >
-      <circle
+      <path
         class="radial-dendrogram-node"
         cx="119.02113032590307"
         cy="106.18033988749895"
+        d="M115.02,106.18A4,4 0 1 0 123.02,106.18A4,4 0 1 0 115.02,106.18Z"
+        data-shape="circle"
         r="4"
         style="fill: #99c1dc; cursor: pointer;"
       />
-      <circle
+      <path
         class="radial-dendrogram-node"
         cx="80.97886967409693"
         cy="93.81966011250105"
+        d="M76.98,93.82A4,4 0 1 0 84.98,93.82A4,4 0 1 0 76.98,93.82Z"
+        data-shape="circle"
         r="4"
         style="fill: #fc998e; cursor: pointer;"
       />
-      <circle
+      <path
         class="radial-dendrogram-node"
         cx="138.04226065180615"
         cy="87.63932022500211"
+        d="M134.04,87.64A4,4 0 1 0 142.04,87.64A4,4 0 1 0 134.04,87.64Z"
+        data-shape="circle"
         r="4"
         style="fill: rgb(153, 193, 220); cursor: default;"
       />
-      <circle
+      <path
         class="radial-dendrogram-node"
         cx="123.51141009169893"
         cy="132.3606797749979"
+        d="M119.51,132.36A4,4 0 1 0 127.51,132.36A4,4 0 1 0 119.51,132.36Z"
+        data-shape="circle"
         r="4"
         style="fill: rgb(198, 220, 235); cursor: default;"
       />
-      <circle
+      <path
         class="radial-dendrogram-node"
         cx="61.957739348193854"
         cy="87.63932022500211"
+        d="M57.96,87.64A4,4 0 1 0 65.96,87.64A4,4 0 1 0 57.96,87.64Z"
+        data-shape="circle"
         r="4"
         style="fill: rgb(252, 153, 142); cursor: default;"
       />

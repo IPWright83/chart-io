@@ -35,7 +35,7 @@ describe("RadialDendrogramPlot", () => {
             await wait();
 
             // 2 regions + 3 products = 5 nodes, connected by 5 links
-            expect(container.querySelectorAll("circle.radial-dendrogram-node").length).toBe(5);
+            expect(container.querySelectorAll("path.radial-dendrogram-node").length).toBe(5);
             expect(container.querySelectorAll("text.radial-dendrogram-label").length).toBe(5);
             expect(container.querySelectorAll("path.radial-dendrogram-link").length).toBe(5);
         });
@@ -67,7 +67,7 @@ describe("RadialDendrogramPlot", () => {
 
             await wait();
 
-            const radii = Array.from(container.querySelectorAll("circle.radial-dendrogram-node")).map((node) =>
+            const radii = Array.from(container.querySelectorAll("path.radial-dendrogram-node")).map((node) =>
                 Number(node.getAttribute("r")),
             );
 
@@ -98,7 +98,7 @@ describe("RadialDendrogramPlot", () => {
 
                 jest.spyOn(store, "dispatch");
 
-                testMouseOver(container, "circle.radial-dendrogram-node", onMouseOver, { region: "North", sales: 10 });
+                testMouseOver(container, "path.radial-dendrogram-node", onMouseOver, { region: "North", sales: 10 });
 
                 const dispatchCalls = (store.dispatch as jest.Mock).mock.calls.map((c) => c[0].type);
                 expect(dispatchCalls).toEqual(
@@ -121,7 +121,7 @@ describe("RadialDendrogramPlot", () => {
 
                 jest.spyOn(store, "dispatch");
 
-                await testMouseClick(container, "circle.radial-dendrogram-node:last-of-type", onClick, {
+                await testMouseClick(container, "path.radial-dendrogram-node:last-of-type", onClick, {
                     region: "South",
                     product: "Widgets",
                     sales: 10,
@@ -145,7 +145,7 @@ describe("RadialDendrogramPlot", () => {
                 await wait();
 
                 // The first node in DOM order is "North" (has children) - clicking it should zoom in
-                const firstNode = container.querySelector("circle.radial-dendrogram-node");
+                const firstNode = container.querySelector("path.radial-dendrogram-node");
                 firstNode.dispatchEvent(new MouseEvent("click", { bubbles: true }));
 
                 expect(store.dispatch).toHaveBeenCalledWith(expect.objectContaining({ payload: ["North"] }));
@@ -166,7 +166,7 @@ describe("RadialDendrogramPlot", () => {
                 await wait();
 
                 // The last node in DOM order is a leaf (South/Widgets) - clicking it shouldn't zoom
-                const leafNode = container.querySelector("circle.radial-dendrogram-node:last-of-type");
+                const leafNode = container.querySelector("path.radial-dendrogram-node:last-of-type");
                 leafNode.dispatchEvent(new MouseEvent("click", { bubbles: true }));
 
                 expect(store.dispatch).not.toHaveBeenCalledWith(expect.objectContaining({ type: "chart/setZoomPath" }));

@@ -90,7 +90,7 @@ export const Basic = {
         zoomable: false,
         breadcrumb: false,
     },
-    play: createSVGTest("circle.dendrogram-node", { clientX: 100, clientY: 250 }),
+    play: createSVGTest("path.dendrogram-node", { clientX: 100, clientY: 250 }),
 };
 
 export const Canvas = {
@@ -115,7 +115,7 @@ export const ThreeLevel = {
         ...Basic.args,
         categories: ["continent", "country", "sector"],
     },
-    play: createSVGTest("circle.dendrogram-node", { clientX: 100, clientY: 250 }),
+    play: createSVGTest("path.dendrogram-node", { clientX: 100, clientY: 250 }),
 };
 
 export const SizedByValue = {
@@ -126,7 +126,7 @@ export const SizedByValue = {
         categories: ["continent", "country"],
         nodeRadius: [3, 24],
     },
-    play: createSVGTest("circle.dendrogram-node", { clientX: 100, clientY: 250 }),
+    play: createSVGTest("path.dendrogram-node", { clientX: 100, clientY: 250 }),
 };
 
 export const Zoomable = {
@@ -138,7 +138,7 @@ export const Zoomable = {
         zoomable: true,
         breadcrumb: true,
     },
-    play: createSVGTest("circle.dendrogram-node", { clientX: 100, clientY: 250 }),
+    play: createSVGTest("path.dendrogram-node", { clientX: 100, clientY: 250 }),
 };
 
 export const Radial = {
@@ -154,7 +154,7 @@ export const Radial = {
         topMargin: 60,
         bottomMargin: 60,
     },
-    play: createSVGTest("circle.radial-dendrogram-node", { clientX: 447, clientY: 285 }),
+    play: createSVGTest("path.radial-dendrogram-node", { clientX: 447, clientY: 285 }),
 };
 
 export const RadialCanvas = {
@@ -173,7 +173,7 @@ export const RadialThreeLevel = {
         ...Radial.args,
         categories: ["continent", "country", "sector"],
     },
-    play: createSVGTest("circle.radial-dendrogram-node", { clientX: 447, clientY: 285 }),
+    play: createSVGTest("path.radial-dendrogram-node", { clientX: 447, clientY: 285 }),
 };
 
 export const RadialZoomable = {
@@ -185,5 +185,5 @@ export const RadialZoomable = {
         zoomable: true,
         breadcrumb: true,
     },
-    play: createSVGTest("circle.radial-dendrogram-node", { clientX: 447, clientY: 285 }),
+    play: createSVGTest("path.radial-dendrogram-node", { clientX: 447, clientY: 285 }),
 };

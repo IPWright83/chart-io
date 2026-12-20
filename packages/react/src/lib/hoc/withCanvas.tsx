@@ -3,6 +3,8 @@ import { chartSelectors, IState, logWarning } from "@chart-io/core";
 import React, { useEffect, useRef, useState } from "react";
 import { useSelector } from "react-redux";
 
+import { useCanvasShapeStyle } from "../hooks/useShapeStyle";
+
 /**
  * Wraps a D3 layer to make it work as a Canvas component
  * @param  WrappedComponent     The D3 layer to render to the Canvas
@@ -26,6 +28,9 @@ const withCanvas = <P extends object>(WrappedComponent: React.ComponentType<P>, 
         const width = useSelector((s: IState) => chartSelectors.dimensions.width(s));
         const height = useSelector((s: IState) => chartSelectors.dimensions.height(s));
 
+        // Draws the plot with the theme's shape style (e.g. rounded or sketched)
+        const shapeStyleKey = useCanvasShapeStyle(canvas);
+
         useEffect(() => {
             setLayer({ current: document.createElement("custom") });
         }, []);
@@ -41,7 +46,7 @@ const withCanvas = <P extends object>(WrappedComponent: React.ComponentType<P>, 
                         style={styles.canvas}
                     ></canvas>
                 </foreignObject>
-                <WrappedComponent {...props} layer={layer} canvas={canvas.current} />
+                <WrappedComponent key={shapeStyleKey} {...props} layer={layer} canvas={canvas.current} />
             </React.Fragment>
         );
     };

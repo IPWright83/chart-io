@@ -6,38 +6,48 @@ exports[`CirclePackingPlot using SVG should render correctly 1`] = `
     <g
       class="g-plot circle-packing-nodes"
     >
-      <circle
+      <path
         class="circle-packing-node"
         cx="58.99878907383079"
         cy="100"
+        d="M2.68,100A56.32,56.32 0 1 0 115.32,100A56.32,56.32 0 1 0 2.68,100Z"
+        data-shape="circle"
         r="56.320217645259376"
         style="fill: #99c1dc; opacity: 0.7; stroke: #ffffff; stroke-width: 1; cursor: pointer;"
       />
-      <circle
+      <path
         class="circle-packing-node"
         cx="157.65950335954508"
         cy="100"
+        d="M118,100A39.66,39.66 0 1 0 197.32,100A39.66,39.66 0 1 0 118,100Z"
+        data-shape="circle"
         r="39.66192521188349"
         style="fill: #fc998e; opacity: 0.7; stroke: #ffffff; stroke-width: 1; cursor: pointer;"
       />
-      <circle
+      <path
         class="circle-packing-node"
         cx="31.508323108343962"
         cy="100"
+        d="M5.36,100A26.15,26.15 0 1 0 57.66,100A26.15,26.15 0 1 0 5.36,100Z"
+        data-shape="circle"
         r="26.151180251201115"
         style="fill: rgb(153, 193, 220); opacity: 0.7; stroke: #ffffff; stroke-width: 1; cursor: default;"
       />
-      <circle
+      <path
         class="circle-packing-node"
         cx="86.48925503931763"
         cy="100"
+        d="M60.34,100A26.15,26.15 0 1 0 112.64,100A26.15,26.15 0 1 0 60.34,100Z"
+        data-shape="circle"
         r="26.151180251201115"
         style="fill: rgb(198, 220, 235); opacity: 0.7; stroke: #ffffff; stroke-width: 1; cursor: default;"
       />
-      <circle
+      <path
         class="circle-packing-node"
         cx="157.65950335954508"
         cy="100"
+        d="M120.68,100A36.98,36.98 0 1 0 194.64,100A36.98,36.98 0 1 0 120.68,100Z"
+        data-shape="circle"
         r="36.98335378331206"
         style="fill: rgb(252, 153, 142); opacity: 0.7; stroke: #ffffff; stroke-width: 1; cursor: default;"
       />

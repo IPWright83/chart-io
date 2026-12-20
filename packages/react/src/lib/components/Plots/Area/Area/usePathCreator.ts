@@ -50,6 +50,7 @@ export function usePathCreator(
         // we've got the minimum bits required
         d3.select(current)
             .append("path")
+            .attr("data-shape", "path")
             .datum([
                 { [x]: xScale.domain()[0], [y]: yScale.domain()[0] },
                 { [x]: xScale.domain()[xScale.domain().length - 1], [y]: yScale.domain()[0] },
