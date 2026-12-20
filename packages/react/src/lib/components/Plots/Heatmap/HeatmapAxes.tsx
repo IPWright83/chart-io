@@ -40,8 +40,11 @@ export function HeatmapAxes({ rows, columns, value, pivotable = false }: IHeatma
 
     return (
         <React.Fragment>
-            <XAxis fields={[xField]} scaleType={xScaleType} domain={xDomain} />
-            <YAxis fields={[yField]} scaleType={yScaleType} domain={yDomain} />
+            {/* Gridlines only on a pivoted (linear) axis, where they help read a stacked bar's total -
+                on a band axis they'd just run through the middle of every cell, showing through any
+                cell that isn't fully opaque (see the theme's `series.opacity`) */}
+            <XAxis fields={[xField]} scaleType={xScaleType} domain={xDomain} showGridlines={xScaleType === "linear"} />
+            <YAxis fields={[yField]} scaleType={yScaleType} domain={yDomain} showGridlines={yScaleType === "linear"} />
         </React.Fragment>
     );
 }
