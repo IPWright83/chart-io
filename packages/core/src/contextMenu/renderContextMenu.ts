@@ -1,5 +1,5 @@
 import { d3 } from "../d3";
-import type { IContextMenuItem, ITheme } from "../types";
+import type { IContextMenuItem, IContextMenuSubItem, ITheme } from "../types";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 
@@ -184,30 +184,40 @@ const ACTIVE_BAND_THICKNESS = 26;
 /** The size, in pixels, a mini segment's own icon (see `IContextMenuItem.activeSegments`) is scaled to */
 const MINI_ICON_SIZE = 22;
 
-/** One mini segment of a hovered item's outer "active" band - its own icon plus its angular bounds */
+/** One mini segment of a hovered item's outer "active" band - its own sub-item plus its angular bounds */
 interface IActiveSegment {
-    icon: string;
+    item: IContextMenuSubItem;
     startAngle: number;
     endAngle: number;
 }
 
 /**
- * Splits `[startAngle, endAngle]` into `icons.length` equal mini segments, with a small gap between
- * them, one per entry in `icons` - the outer "active" band revealed on a hovered segment (see
- * `IContextMenuItem.activeSegments`)
+ * Splits `[startAngle, endAngle]` into `subItems.length` equal mini segments, with a small gap
+ * between them, one per entry in `subItems` - the outer "active" band revealed on a hovered segment
+ * (see `IContextMenuItem.activeSegments`)
  * @param  startAngle    The angular start (radians) of the segment this band sits over
  * @param  endAngle      The angular end (radians) of the segment this band sits over
- * @param  icons         One icon (raw SVG markup) per mini segment to create
- * @return               Each mini segment's icon and angular bounds
+ * @param  subItems      One sub-item per mini segment to create
+ * @return               Each mini segment's sub-item and angular bounds
  */
-function activeSegmentsFor(startAngle: number, endAngle: number, icons: string[]): IActiveSegment[] {
+function activeSegmentsFor(startAngle: number, endAngle: number, subItems: IContextMenuSubItem[]): IActiveSegment[] {
     const miniGapAngle = 0.02;
-    const each = (endAngle - startAngle - miniGapAngle * (icons.length - 1)) / icons.length;
+    const each = (endAngle - startAngle - miniGapAngle * (subItems.length - 1)) / subItems.length;
 
-    return icons.map((icon, i) => {
+    return subItems.map((item, i) => {
         const segStart = startAngle + i * (each + miniGapAngle);
-        return { icon, startAngle: segStart, endAngle: segStart + each };
+        return { item, startAngle: segStart, endAngle: segStart + each };
     });
+}
+
+/**
+ * Whether clicking an item's own wedge should select it - not while disabled, and not for a parent
+ * item with `activeSegments`, whose wedge only reveals its sub-items (one of which is selected instead)
+ * @param  item     The item whose wedge was clicked
+ * @return          Whether to call `onSelect` for it
+ */
+function isWedgeSelectable(item: IContextMenuItem): boolean {
+    return !item.disabled && !item.activeSegments?.length;
 }
 
 /**
@@ -218,7 +228,11 @@ function activeSegmentsFor(startAngle: number, endAngle: number, icons: string[]
  * @param  shown    Whether the band should be shown
  */
 function setActiveSegmentsShown(item: d3.Selection<SVGGElement, unknown, null, undefined>, shown: boolean): void {
-    item.select(".chart-io.context-menu-active-segments").style("opacity", shown ? 1 : 0);
+    // Only clickable while actually shown - otherwise the invisible band would still swallow clicks
+    // (and hovers) meant for whatever sits underneath it
+    item.select(".chart-io.context-menu-active-segments")
+        .style("opacity", shown ? 1 : 0)
+        .style("pointer-events", shown ? "auto" : "none");
 }
 
 /**
@@ -234,7 +248,7 @@ function setHovered(item: d3.Selection<SVGGElement, unknown, null, undefined>, d
     item
         .select<SVGPathElement>(".chart-io.context-menu-wedge")
         .style("fill", (hovered ? colors.backgroundHover : colors.background)?.toString() ?? null);
-    setActiveSegmentsShown(item, hovered && !!d.data.activeSegments);
+    setActiveSegmentsShown(item, hovered && !!d.data.activeSegments?.length);
 }
 
 /**
@@ -259,17 +273,20 @@ function setIconContent(selection: d3.Selection<SVGGElement, IArc, any, unknown>
  * centered icon) revealed on hover (see `IContextMenuItem.activeSegments`) - from its current
  * angular position and `activeSegments` icons. Safe to call on both a freshly-entered and an
  * already-rendered selection: re-running it just reconciles the child elements (via `.join`) to
- * whatever `activeSegments` currently resolves to
+ * whatever `activeSegments` currently resolves to. Each mini segment is selectable in its own right -
+ * clicking it calls `onSelect` with that sub-item - and highlights on hover like a main wedge does
  * @param  selection    A `.chart-io.context-menu-active-segments` group selection
  * @param  radius       The ring's inner radius, in pixels
  * @param  thickness    The ring's segment depth, in pixels
  * @param  colors       The menu's color palette, applied as each mini segment's fill/stroke/icon color
+ * @param  onSelect     Called with a mini segment's sub-item when it's clicked (unless disabled)
  */
 function renderActiveSegments(
     selection: d3.Selection<SVGGElement, IArc, any, unknown>,
     radius: number,
     thickness: number,
     colors: ITheme["menu"],
+    onSelect: (item: IContextMenuItem) => void,
 ): void {
     const innerRadius = radius + thickness + ACTIVE_BAND_GAP;
     const outerRadius = innerRadius + ACTIVE_BAND_THICKNESS;
@@ -277,6 +294,7 @@ function renderActiveSegments(
     const midArcGenerator = d3.arc<IActiveSegment>().innerRadius((innerRadius + outerRadius) / 2).outerRadius((innerRadius + outerRadius) / 2);
 
     selection.each(function (d) {
+        const parent = d3.select(this.parentNode as SVGGElement);
         const segments = activeSegmentsFor(d.startAngle, d.endAngle, d.data.activeSegments ?? []);
 
         const join = d3.select(this).selectAll<SVGGElement, IActiveSegment>(".chart-io.active-segment").data(segments);
@@ -288,20 +306,42 @@ function renderActiveSegments(
 
         const merged = enter.merge(join);
 
-        merged
+        merged.attr("data-id", (s) => s.item.id).attr("data-disabled", (s) => String(!!s.item.disabled));
+
+        const restingFill = (s: IActiveSegment) => (s.item.disabled ? colors.backgroundDisabled : colors.background)?.toString() ?? null;
+
+        const paths = merged
             .select<SVGPathElement>("path")
             .attr("d", (s) => arcGenerator(s))
-            .attr("fill", colors.background?.toString() ?? null)
+            .style("fill", restingFill)
+            .style("cursor", (s) => (s.item.disabled ? "default" : "pointer"))
             .attr("stroke", colors.border?.toString() ?? null)
-            .attr("stroke-width", 1);
+            .attr("stroke-width", 1)
+            // Keeps the parent item reading as hovered (its band shown) while the pointer is over one
+            // of its own mini segments - they sit outside the wedge/hover-bridge, so leaving either
+            // for a mini segment would otherwise hide the very band being moved onto
+            .on("mouseenter", function (_event, s) {
+                setHovered(parent, d, true, colors);
+                if (!s.item.disabled) d3.select(this).style("fill", colors.backgroundHover?.toString() ?? null);
+            })
+            .on("mouseleave", function (_event, s) {
+                setHovered(parent, d, false, colors);
+                d3.select(this).style("fill", restingFill(s));
+            })
+            .on("click", (_event, s) => {
+                if (s.item.disabled) return;
+                onSelect(s.item);
+            });
+
+        paths.selectAll("title").data((s) => [s]).join("title").text((s) => s.item.label);
 
         merged
             .select<SVGGElement>(".chart-io.active-segment-icon")
             .style("color", colors.text?.toString() ?? null)
             .each(function (s) {
                 const node = d3.select(this);
-                if (node.attr("data-icon") !== s.icon) {
-                    node.attr("data-icon", s.icon).html(s.icon);
+                if (node.attr("data-icon") !== s.item.icon) {
+                    node.attr("data-icon", s.item.icon).html(s.item.icon);
                 }
                 node.select("svg").attr("width", MINI_ICON_SIZE).attr("height", MINI_ICON_SIZE);
             })
@@ -334,35 +374,37 @@ function buildAndGrow(root: ID3RootSelection, options: Required<IContextMenuOpti
     const enter = join.enter().append("g").attr("class", "chart-io context-menu-item");
     enter.append("path").attr("class", "chart-io context-menu-wedge");
     enter.append("g").attr("class", "chart-io context-menu-icon");
+    // Invisible, sits flush against the wedge's outer edge and extends out through the (otherwise
+    // dead) `ACTIVE_BAND_GAP` to cover the active band too - without it, moving the pointer from the
+    // wedge out towards its own active band crosses a small stretch with no element under it at all,
+    // which reads as leaving the item entirely (hiding the band) before ever reaching it. Sharing
+    // `setHovered` with the wedge itself means crossing straight from one onto the other (zero gap
+    // between them) still fires leave-then-enter within the same tick, so the band never flickers.
+    // Appended *before* the active band so the band's mini segments sit on top of it - otherwise this
+    // (transparent, but still hit-testable) path would swallow every click meant for them
+    enter
+        .append("path")
+        .attr("class", "chart-io context-menu-hover-bridge")
+        .style("fill", "transparent")
+        .style("pointer-events", "all");
     enter
         .append("g")
         .attr("class", "chart-io context-menu-active-segments")
         .style("opacity", 0)
         .style("transition", "opacity 120ms ease-out")
         .style("pointer-events", "none");
-    // Invisible, sits flush against the wedge's outer edge and extends out through the (otherwise
-    // dead) `ACTIVE_BAND_GAP` to cover the active band too - without it, moving the pointer from the
-    // wedge out towards its own active band crosses a small stretch with no element under it at all,
-    // which reads as leaving the item entirely (hiding the band) before ever reaching it. Sharing
-    // `setHovered` with the wedge itself means crossing straight from one onto the other (zero gap
-    // between them) still fires leave-then-enter within the same tick, so the band never flickers
-    enter
-        .append("path")
-        .attr("class", "chart-io context-menu-hover-bridge")
-        .style("fill", "transparent")
-        .style("pointer-events", "all");
 
     const merged = enter.merge(join).attr("data-disabled", (d) => String(!!d.data.disabled));
 
     const paths = merged
         .select<SVGPathElement>(".chart-io.context-menu-wedge")
-        .style("cursor", (d) => (d.data.disabled ? "default" : "pointer"))
+        .style("cursor", (d) => (isWedgeSelectable(d.data) ? "pointer" : "default"))
         .style("transition", "fill 120ms ease-out")
         .style("fill", (d) => (d.data.disabled ? colors.backgroundDisabled : colors.background)?.toString() ?? null)
         .attr("stroke", colors.border?.toString() ?? null)
         .attr("stroke-width", 1)
         .on("click", (_event, d) => {
-            if (d.data.disabled) return;
+            if (!isWedgeSelectable(d.data)) return;
             onSelect(d.data);
         });
 
@@ -381,7 +423,7 @@ function buildAndGrow(root: ID3RootSelection, options: Required<IContextMenuOpti
     paths.selectAll("title").data((d) => [d]).join("title").text((d) => d.data.label);
 
     setIconContent(merged.select<SVGGElement>(".chart-io.context-menu-icon"), colors);
-    renderActiveSegments(merged.select<SVGGElement>(".chart-io.context-menu-active-segments"), radius, thickness, colors);
+    renderActiveSegments(merged.select<SVGGElement>(".chart-io.context-menu-active-segments"), radius, thickness, colors, onSelect);
 
     merged
         .select<SVGPathElement>(".chart-io.context-menu-hover-bridge")
@@ -442,10 +484,10 @@ function updateInPlace(root: ID3RootSelection, options: Required<IContextMenuOpt
     merged
         .select<SVGPathElement>(".chart-io.context-menu-wedge")
         .attr("d", (d) => arcGenerator(d))
-        .style("cursor", (d) => (d.data.disabled ? "default" : "pointer"))
+        .style("cursor", (d) => (isWedgeSelectable(d.data) ? "pointer" : "default"))
         .style("fill", (d) => (d.data.disabled ? colors.backgroundDisabled : colors.background)?.toString() ?? null)
         .on("click", (_event, d) => {
-            if (d.data.disabled) return;
+            if (!isWedgeSelectable(d.data)) return;
             onSelect(d.data);
         });
 
@@ -460,7 +502,7 @@ function updateInPlace(root: ID3RootSelection, options: Required<IContextMenuOpt
         });
 
     setIconContent(merged.select<SVGGElement>(".chart-io.context-menu-icon"), colors);
-    renderActiveSegments(merged.select<SVGGElement>(".chart-io.context-menu-active-segments"), radius, thickness, colors);
+    renderActiveSegments(merged.select<SVGGElement>(".chart-io.context-menu-active-segments"), radius, thickness, colors, onSelect);
 
     merged
         .select<SVGGElement>(".chart-io.context-menu-icon")

@@ -1,4 +1,4 @@
-import type { IContextMenuItem } from "../types";
+import type { IContextMenuItem, IContextMenuSubItem } from "../types";
 
 import { createPieLayout, destroyContextMenu, renderContextMenu } from "./renderContextMenu";
 
@@ -6,6 +6,17 @@ function createContainer(): HTMLElement {
     const div = document.createElement("div");
     document.body.appendChild(div);
     return div;
+}
+
+/**
+ * A minimal mini-segment sub-item (see `IContextMenuItem.activeSegments`) for tests
+ * @param  id       The sub-item's id
+ * @param  icon     Its icon markup
+ * @param  extra    Any other fields to override
+ * @return          The sub-item
+ */
+function subItem(id: string, icon = "<svg><rect /></svg>", extra: Partial<IContextMenuSubItem> = {}): IContextMenuSubItem {
+    return { id, label: `Sub ${id}`, icon, onSelect: jest.fn(), ...extra };
 }
 
 const items: IContextMenuItem[] = [
@@ -169,7 +180,7 @@ describe("renderContextMenu", () => {
                 id: "a",
                 label: "Action A",
                 icon: "<svg><circle /></svg>",
-                activeSegments: ["<svg><rect class='mini-a' /></svg>", "<svg><rect class='mini-b' /></svg>"],
+                activeSegments: [subItem("mini-a", "<svg><rect class='mini-a' /></svg>"), subItem("mini-b", "<svg><rect class='mini-b' /></svg>")],
                 onSelect: jest.fn(),
             },
         ];
@@ -201,7 +212,7 @@ describe("renderContextMenu", () => {
                 id: "a",
                 label: "Action A",
                 icon: "<svg><circle /></svg>",
-                activeSegments: ["<svg><rect class='mini-a' /></svg>", "<svg><rect class='mini-b' /></svg>"],
+                activeSegments: [subItem("mini-a", "<svg><rect class='mini-a' /></svg>"), subItem("mini-b", "<svg><rect class='mini-b' /></svg>")],
                 onSelect: jest.fn(),
             },
         ];
@@ -230,7 +241,7 @@ describe("renderContextMenu", () => {
                 id: "a",
                 label: "Action A",
                 icon: "<svg><circle /></svg>",
-                activeSegments: ["<svg><rect /></svg>", "<svg><rect /></svg>", "<svg><rect /></svg>"],
+                activeSegments: [subItem("1"), subItem("2"), subItem("3")],
                 onSelect: jest.fn(),
             },
         ];
@@ -239,6 +250,72 @@ describe("renderContextMenu", () => {
 
         const activeSegments = container.querySelector(".context-menu-active-segments") as HTMLElement;
         expect(activeSegments.querySelectorAll(".active-segment").length).toBe(3);
+    });
+
+    it("selects a mini segment's own sub-item when it's clicked, not its parent", () => {
+        const enabled = subItem("mini-a");
+        const disabled = subItem("mini-b", undefined, { disabled: true });
+        const onSelect = jest.fn();
+        const container = createContainer();
+        renderContextMenu(container, {
+            x: 0,
+            y: 0,
+            open: true,
+            items: [{ id: "a", label: "Action A", icon: "<svg><circle /></svg>", activeSegments: [enabled, disabled], onSelect: jest.fn() }],
+            onSelect,
+        });
+
+        container.querySelector(".active-segment[data-id='mini-a'] path").dispatchEvent(new MouseEvent("click"));
+        expect(onSelect).toHaveBeenCalledTimes(1);
+        expect(onSelect).toHaveBeenCalledWith(enabled);
+
+        container.querySelector(".active-segment[data-id='mini-b'] path").dispatchEvent(new MouseEvent("click"));
+        expect(onSelect).toHaveBeenCalledTimes(1);
+    });
+
+    it("doesn't select a parent item (one with activeSegments) when its own wedge is clicked", () => {
+        const onSelect = jest.fn();
+        const container = createContainer();
+        renderContextMenu(container, {
+            x: 0,
+            y: 0,
+            open: true,
+            items: [{ id: "a", label: "Action A", icon: "<svg><circle /></svg>", activeSegments: [subItem("mini-a")], onSelect: jest.fn() }],
+            onSelect,
+        });
+
+        container.querySelector(".context-menu-wedge").dispatchEvent(new MouseEvent("click"));
+        expect(onSelect).not.toHaveBeenCalled();
+    });
+
+    // Regression test: the band sat underneath the (transparent but hit-testable) hover-bridge, and
+    // ignored pointer events entirely, so its mini segments could never actually be clicked
+    it("layers the active band above the hover-bridge, accepting pointer events only while shown", () => {
+        const container = createContainer();
+        renderContextMenu(container, {
+            x: 0,
+            y: 0,
+            open: true,
+            items: [{ id: "a", label: "Action A", icon: "<svg><circle /></svg>", activeSegments: [subItem("mini-a")], onSelect: jest.fn() }],
+            onSelect: jest.fn(),
+        });
+
+        const item = container.querySelector(".context-menu-item");
+        const children = Array.from(item.children).map((child) => child.getAttribute("class"));
+        expect(children.indexOf("chart-io context-menu-active-segments")).toBeGreaterThan(children.indexOf("chart-io context-menu-hover-bridge"));
+
+        const band = container.querySelector(".context-menu-active-segments") as HTMLElement;
+        expect(band.style.pointerEvents).toBe("none");
+
+        container.querySelector(".context-menu-wedge").dispatchEvent(new MouseEvent("mouseenter"));
+        expect(band.style.pointerEvents).toBe("auto");
+
+        // Moving from the bridge onto one of the band's own mini segments keeps the band shown
+        const bridge = container.querySelector(".context-menu-hover-bridge");
+        bridge.dispatchEvent(new MouseEvent("mouseleave"));
+        container.querySelector(".active-segment path").dispatchEvent(new MouseEvent("mouseenter"));
+        expect(band.style.opacity).toBe("1");
+        expect(band.style.pointerEvents).toBe("auto");
     });
 
     it("renders no active-segments band for an item without activeSegments", () => {

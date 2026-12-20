@@ -202,8 +202,7 @@ export const PivotActionHovered = {
 };
 
 // Pre-pivots to "y" (columns) on mount, rather than leaving it at the grid - `usePivot`'s own
-// `pivotTo` is what a real interaction (e.g. selecting "Pivot" itself, or the cycle completing)
-// would call, so this reuses it rather than reaching into the store directly
+// `pivotTo` is what a real interaction (e.g. selecting one of "Pivot"'s ring segments) would call, so this reuses it rather than reaching into the store directly
 function EnablePivotedState() {
     const { pivotTo } = usePivot(true);
 
@@ -215,12 +214,10 @@ function EnablePivotedState() {
 }
 
 /**
- * The same menu as `PivotAction`, but pre-pivoted to "y" (columns) rather than left at the grid - so
- * the "Pivot" item's label reads "Pivot: grid" instead of "Pivot: x", showing the "cancel" step of
- * the same cycle (see `nextPivot`) that resets a pivoted chart back to its full grid. Left hovered
- * (like `PivotActionHovered`) so its `activeSegments` are visible too - the "columns" segment swaps
- * to a cancel (X) icon in this state, since selecting "Pivot" now cancels back to the grid rather
- * than collapsing onto another axis
+ * The same menu as `PivotAction`, but pre-pivoted to "y" (columns) rather than left at the grid.
+ * Left hovered (like `PivotActionHovered`) so its `activeSegments` are visible - the "columns"
+ * segment swaps to a cancel (X) icon in this state, since selecting it returns the chart to its
+ * full grid rather than re-selecting the layout already showing
  */
 export const PivotActionCancel = {
     name: "Pivot Action (Cancel)",

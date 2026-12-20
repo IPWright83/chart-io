@@ -41,9 +41,9 @@ export const contextMenuIcons = {
         <line x1="19" y1="20" x2="19" y2="11" stroke-width="3" />
     </svg>`,
 
-    /** A simple X - used as one of the "Pivot" action's `activeSegments` in place of `pivotColumns`
-     * once already collapsed onto that axis, since selecting it now cancels back to the grid rather
-     * than collapsing further. Matches `pivotRows`/`pivotColumns`' extra `stroke-width` so it reads
+    /** A simple X - used as one of the "Pivot" action's `activeSegments` in place of
+     * `pivotRows`/`pivotColumns` once already collapsed onto that axis, since selecting it then
+     * cancels back to the grid rather than re-selecting the current layout. Matches `pivotRows`/`pivotColumns`' extra `stroke-width` so it reads
      * with the same visual weight in that slot */
     pivotCancel: `<svg ${DEFAULTS}>
         <line x1="5" y1="5" x2="19" y2="19" stroke-width="3" />
