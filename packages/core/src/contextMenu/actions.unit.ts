@@ -114,11 +114,63 @@ describe("createToggleLegendAction", () => {
     });
 });
 
+describe("createPivotAction", () => {
+    it("is disabled while the heatmap isn't pivotable", () => {
+        expect(createPivotAction(notZoomedState).disabled).toBe(true);
+    });
+
+    it("is enabled once pivotable is set", () => {
+        const pivotableState = { event: defaultEventState, chart: { ...defaultChartState, pivotable: true } };
+        expect(createPivotAction(pivotableState).disabled).toBe(false);
+    });
+
+    const stateFor = (pivot: "x" | "y" | undefined, pivotable = true) => ({
+        event: defaultEventState,
+        chart: { ...defaultChartState, pivotable, pivot },
+    });
+    const segmentIds = (pivot: "x" | "y" | undefined) => createPivotAction(stateFor(pivot)).activeSegments.map((s) => s.id);
+
+    it("offers rows and columns as its two sub-segments from the grid", () => {
+        expect(segmentIds(undefined)).toEqual(["pivot-rows", "pivot-columns"]);
+    });
+
+    it("swaps the current layout's sub-segment for a back-to-grid one once pivoted", () => {
+        expect(segmentIds("x")).toEqual(["pivot-grid", "pivot-columns"]);
+        expect(segmentIds("y")).toEqual(["pivot-rows", "pivot-grid"]);
+    });
+
+    it.each([
+        [undefined, "pivot-rows", "x"],
+        [undefined, "pivot-columns", "y"],
+        ["x", "pivot-columns", "y"],
+        ["x", "pivot-grid", undefined],
+        ["y", "pivot-rows", "x"],
+        ["y", "pivot-grid", undefined],
+    ] as const)("from pivot %s, selecting %s dispatches setPivot(%s)", (pivot, segmentId, expected) => {
+        const dispatch = jest.fn();
+        createPivotAction(stateFor(pivot))
+            .activeSegments.find((s) => s.id === segmentId)
+            .onSelect(dispatch);
+
+        expect(dispatch).toHaveBeenCalledWith(expect.objectContaining({ type: "chart/setPivot", payload: expected }));
+    });
+
+    it("does nothing when the parent Pivot item itself is selected", () => {
+        const dispatch = jest.fn();
+        createPivotAction(stateFor(undefined)).onSelect(dispatch);
+        expect(dispatch).not.toHaveBeenCalled();
+    });
+
+    it("disables its sub-segments too while not pivotable", () => {
+        const { activeSegments } = createPivotAction(stateFor(undefined, false));
+        expect(activeSegments.every((s) => s.disabled)).toBe(true);
+    });
+});
+
 describe("stubbed actions", () => {
     // These don't have any store state to wire up to yet - they should still be safely callable
     // and not throw
     it.each([
-        ["pivot", createPivotAction()],
         ["draw-polygon", createDrawPolygonAction()],
         ["focus-data-point", createFocusDataPointAction()],
         ["add-annotation", createAddAnnotationAction()],
@@ -136,9 +188,16 @@ describe("getDefaultBackgroundItems", () => {
 });
 
 describe("getDefaultDatumItems", () => {
-    it("includes hide, focus and annotate", () => {
-        const ids = getDefaultDatumItems().map((item) => item.id);
-        expect(ids).toEqual(["hide-data-point", "focus-data-point", "add-annotation"]);
+    it("includes hide, focus, annotate and pivot", () => {
+        const ids = getDefaultDatumItems(notZoomedState).map((item) => item.id);
+        expect(ids).toEqual(["hide-data-point", "focus-data-point", "add-annotation", "pivot"]);
+    });
+
+    it("passes state through to its pivot item, e.g. so it's disabled unless pivotable", () => {
+        const pivotableState = { event: defaultEventState, chart: { ...defaultChartState, pivotable: true } };
+
+        expect(getDefaultDatumItems(notZoomedState).find((item) => item.id === "pivot").disabled).toBe(true);
+        expect(getDefaultDatumItems(pivotableState).find((item) => item.id === "pivot").disabled).toBe(false);
     });
 });
 
@@ -154,6 +213,6 @@ describe("getDefaultItems", () => {
 
     it("returns the datum items when opened with a datum context", () => {
         const ids = getDefaultItems(notZoomedState, { type: "datum", datum: { a: 1 } }).map((item) => item.id);
-        expect(ids).toEqual(getDefaultDatumItems().map((item) => item.id));
+        expect(ids).toEqual(getDefaultDatumItems(notZoomedState).map((item) => item.id));
     });
 });
