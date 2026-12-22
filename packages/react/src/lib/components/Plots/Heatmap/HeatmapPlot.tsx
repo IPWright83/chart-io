@@ -169,6 +169,11 @@ export function HeatmapPlot({
             width={widthFor}
             height={heightFor}
             color={colorFor}
+            // Rendered at the theme's resting series opacity from the start - `useFocused` resets a
+            // cell back to exactly this on mouseout, so starting anywhere else (e.g. unset, i.e. fully
+            // opaque) left every cell the pointer had ever passed over permanently fainter than the
+            // rest, gradually revealing whatever sat behind the grid as the pointer moved around
+            opacity={theme.series.opacity}
             cornerRadius={effectiveCornerRadius}
             cursor={cellCursor}
             interactive={interactive}

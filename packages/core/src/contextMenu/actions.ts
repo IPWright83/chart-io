@@ -1,7 +1,6 @@
 import { chartActions, chartSelectors } from "../store/chart";
 import type { IDispatch, IState } from "../store/types";
-import type { IContextMenuContext, IContextMenuItem } from "../types";
-import { nextPivot } from "../utils";
+import type { IContextMenuContext, IContextMenuItem, IContextMenuSubItem } from "../types";
 
 import { contextMenuIcons } from "./icons";
 
@@ -64,10 +63,15 @@ export function createToggleLegendAction(state: IState): IContextMenuItem {
 }
 
 /**
- * Cycles a pivotable chart (currently `<Heatmap>`) between the full grid and each axis collapsed
+ * Switches a pivotable chart (currently `<Heatmap>`) between the full grid and each axis collapsed
  * into a single cumulative linear scale, fully wired up to the store via `chartActions.setPivot`.
  * Disabled unless a chart has opted in via `pivotable`, since there's nothing to pivot otherwise.
- * Labelled with the pivot selecting it will switch to
+ *
+ * Acts purely as a parent: hovering it reveals two mini segments (see
+ * `IContextMenuItem.activeSegments`) - "rows" (collapse the x-axis) and "columns" (collapse the
+ * y-axis) - and clicking one of those switches straight to that layout. Clicking the "Pivot" wedge
+ * itself does nothing. Whichever layout is already showing swaps its mini segment for a cancel icon
+ * that returns to the full grid instead, since re-selecting the current layout would be a no-op
  * @param  state     The current Redux state, used to read whether pivoting is enabled and the
  *                    current pivot
  * @return           The "Pivot" `<ContextMenu>` item
@@ -75,18 +79,39 @@ export function createToggleLegendAction(state: IState): IContextMenuItem {
 export function createPivotAction(state: IState): IContextMenuItem {
     const pivotable = chartSelectors.pivotable(state);
     const pivot = chartSelectors.pivot(state);
-    const next = nextPivot(pivot);
+
+    const toGrid: IContextMenuSubItem = {
+        id: "pivot-grid",
+        label: "Pivot: grid",
+        icon: contextMenuIcons.pivotCancel,
+        disabled: !pivotable,
+        onSelect: (dispatch: IDispatch) => dispatch(chartActions.setPivot(undefined)),
+    };
+
+    const toRows: IContextMenuSubItem = {
+        id: "pivot-rows",
+        label: "Pivot: rows",
+        icon: contextMenuIcons.pivotRows,
+        disabled: !pivotable,
+        onSelect: (dispatch: IDispatch) => dispatch(chartActions.setPivot("x")),
+    };
+
+    const toColumns: IContextMenuSubItem = {
+        id: "pivot-columns",
+        label: "Pivot: columns",
+        icon: contextMenuIcons.pivotColumns,
+        disabled: !pivotable,
+        onSelect: (dispatch: IDispatch) => dispatch(chartActions.setPivot("y")),
+    };
 
     return {
         id: "pivot",
-        label: `Pivot: ${next ?? "grid"}`,
+        label: "Pivot",
         icon: contextMenuIcons.pivot,
-        // Hints at the two collapsed-axis layouts ("x"/rows and "y"/columns) pivoting cycles between -
-        // except once already on "y" (columns), where selecting this now cancels back to the grid
-        // rather than collapsing further, so its slot swaps to a cancel icon instead
-        activeSegments: [contextMenuIcons.pivotRows, pivot === "y" ? contextMenuIcons.pivotCancel : contextMenuIcons.pivotColumns],
+        activeSegments: [pivot === "x" ? toGrid : toRows, pivot === "y" ? toGrid : toColumns],
         disabled: !pivotable,
-        onSelect: (dispatch: IDispatch) => dispatch(chartActions.setPivot(next)),
+        // Never called by `<ContextMenu>` - an item with `activeSegments` only selects via one of them
+        onSelect: () => {},
     };
 }
 

@@ -105,8 +105,8 @@ export const Canvas = {
 };
 
 // The "Pivot" action lives on the chart's right-click <ContextMenu> (portaled to document.body)
-// rather than an on-chart control - right-click to open it, then select "Pivot" to cycle to the
-// next layout (grid -> rows -> columns -> grid). Opening it renders imperatively via D3 inside a
+// rather than an on-chart control - right-click to open it, hover "Pivot", then pick "rows" or
+// "columns" from its outer ring (the current layout's slot becomes "back to grid" instead). Opening it renders imperatively via D3 inside a
 // useEffect, so the item can take an extra tick to appear - poll briefly rather than assuming it's
 // there the instant the opening event returns
 async function findPivotItem(): Promise<Element> {
@@ -120,11 +120,17 @@ async function findPivotItem(): Promise<Element> {
     throw new Error("The 'Pivot' context-menu item never appeared");
 }
 
-async function cyclePivot(canvasElement: HTMLElement, clientX = 400, clientY = 300): Promise<void> {
+async function selectPivot(
+    canvasElement: HTMLElement,
+    segmentId: "pivot-rows" | "pivot-columns" | "pivot-grid",
+    clientX = 400,
+    clientY = 300,
+): Promise<void> {
     const svg = canvasElement.querySelector("svg");
     fireEvent.contextMenu(svg, { bubbles: true, clientX, clientY });
     const pivotItem = await findPivotItem();
-    fireEvent.click(pivotItem.querySelector("path"));
+    fireEvent.mouseEnter(pivotItem.querySelector(".context-menu-wedge"));
+    fireEvent.click(pivotItem.querySelector(`.active-segment[data-id='${segmentId}'] path`));
 }
 
 export const Pivotable = {
@@ -144,20 +150,20 @@ export const Pivotable = {
 
         // Pivoting to rows collapses the sector (column) axis into a linear scale - each country's
         // cells now stack edge-to-edge, sized by their own share of that country's total GDP
-        await cyclePivot(canvasElement);
+        await selectPivot(canvasElement, "pivot-rows");
         await wait(800);
         expect(new Set(widthsFor()).size).toBeGreaterThan(1);
         expect(canvasElement.querySelector(".color-legend")).toBeNull();
 
         // Pivoting to columns instead collapses the country (row) axis - each sector's cells stack
         // vertically by height instead
-        await cyclePivot(canvasElement);
+        await selectPivot(canvasElement, "pivot-columns");
         await wait(800);
         const heightsFor = Array.from(canvasElement.querySelectorAll("rect.heatmap-cell")).map((cell) => cell.getAttribute("height"));
         expect(new Set(heightsFor).size).toBeGreaterThan(1);
 
         // Back to the grid, and the legend returns
-        await cyclePivot(canvasElement);
+        await selectPivot(canvasElement, "pivot-grid");
         await wait(800);
         expect(new Set(widthsFor()).size).toBe(1);
         expect(canvasElement.querySelector(".color-legend")).not.toBeNull();
@@ -176,7 +182,7 @@ export const PivotedToRows = {
     },
     play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
         await wait(800);
-        await cyclePivot(canvasElement);
+        await selectPivot(canvasElement, "pivot-rows");
         await wait(800);
 
         const widths = Array.from(canvasElement.querySelectorAll("rect.heatmap-cell")).map((cell) => cell.getAttribute("width"));
@@ -195,8 +201,7 @@ export const PivotedToColumns = {
     },
     play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
         await wait(800);
-        await cyclePivot(canvasElement);
-        await cyclePivot(canvasElement);
+        await selectPivot(canvasElement, "pivot-columns");
         await wait(800);
 
         const heights = Array.from(canvasElement.querySelectorAll("rect.heatmap-cell")).map((cell) => cell.getAttribute("height"));

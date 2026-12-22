@@ -43,11 +43,20 @@ describe("Heatmap", () => {
         fireEvent.contextMenu(container.querySelector("svg"), { clientX: 10, clientY: 10 });
     }
 
-    async function cyclePivot(container: HTMLElement) {
+    /**
+     * Clicks one of the "Pivot" item's mini segments (see `createPivotAction`) - the Pivot wedge itself
+     * is only a parent, selecting nothing on its own
+     * @param  pivotItem    The "Pivot" `.context-menu-item` element
+     * @param  segmentId    Which mini segment to click
+     */
+    function selectPivotSegment(pivotItem: Element, segmentId: "pivot-rows" | "pivot-columns" | "pivot-grid") {
+        fireEvent.click(pivotItem.querySelector(`.active-segment[data-id='${segmentId}'] path`));
+    }
+
+    async function pivotToRows(container: HTMLElement) {
         openContextMenu(container);
 
-        const pivotItem = await findPivotItem();
-        fireEvent.click(pivotItem.querySelector("path"));
+        selectPivotSegment(await findPivotItem(), "pivot-rows");
     }
 
     // Left-clicking a cell used to also cycle the pivot instantly, racing the menu it opens at the
@@ -104,13 +113,37 @@ describe("Heatmap", () => {
 
         fireEvent.click(container.querySelector("rect.heatmap-cell"));
 
-        const pivotItem = await findPivotItem();
-        fireEvent.click(pivotItem.querySelector("path"));
+        selectPivotSegment(await findPivotItem(), "pivot-rows");
         await wait();
 
-        // Advanced one step in the same grid -> rows -> columns -> grid cycle the background
-        // context-menu "Pivot" action uses - cells no longer share the grid's fixed column band width
+        // Pivoted to rows, the same as from the background context-menu's "Pivot" action - cells no
+        // longer share the grid's fixed column band width
         expect(new Set(widthsFor()).size).toBeGreaterThan(1);
+    });
+
+    it("should leave the grid untouched when the Pivot wedge itself is clicked, rather than one of its segments", async () => {
+        const { container } = render(
+            <Heatmap
+                rows="region"
+                columns="product"
+                value="sales"
+                data={data}
+                width={300}
+                height={300}
+                animationDuration={0}
+                pivotable={true}
+            />,
+        );
+
+        await wait();
+
+        const widthsFor = () => Array.from(container.querySelectorAll("rect.heatmap-cell")).map((cell) => cell.getAttribute("width"));
+
+        openContextMenu(container);
+        fireEvent.click((await findPivotItem()).querySelector(".context-menu-wedge"));
+        await wait();
+
+        expect(new Set(widthsFor()).size).toBe(1);
     });
 
     it("should disable the Pivot action in a cell's own left-click menu unless pivotable is set", async () => {
@@ -171,7 +204,7 @@ describe("Heatmap", () => {
         // <ZAxis> size legend uses), not as a fixed element of its own
         expect(container.querySelector(".color-legend")).not.toBeNull();
 
-        await cyclePivot(container);
+        await pivotToRows(container);
         await wait();
 
         // Pivoted to rows, the same 4 cells are still there (keyed by row/column, not re-created) -
@@ -214,7 +247,7 @@ describe("Heatmap", () => {
             expect(cell.getAttribute("ry")).toBe("4");
         }
 
-        await cyclePivot(container);
+        await pivotToRows(container);
         await wait();
 
         const cellsPivoted = Array.from(container.querySelectorAll("rect.heatmap-cell"));

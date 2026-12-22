@@ -51,9 +51,11 @@ Like other plots, a `<Heatmap>` can be rendered using an HTML Canvas instead of 
 ### Pivoting (Grid / Rows / Columns)
 
 This is the feature this component is built around. Set `pivotable` to let the user switch
-between three layouts by selecting the "Pivot" action - either from a cell's own left-click menu, or
-the chart's right-click background menu (see `<ContextMenuOverlay>`, enabled by default on
-`<XYChart>`) - each cycles grid -> rows -> columns -> grid. All three share the same cells - keyed by
+between three layouts via the "Pivot" action - either from a cell's own left-click menu, or the
+chart's right-click background menu (see `<ContextMenuOverlay>`, enabled by default on `<XYChart>`).
+Hovering "Pivot" reveals an outer ring with a **rows** and a **columns** button - click one to switch
+straight to that layout. Whichever layout is already showing swaps its button for a cancel (X) that
+returns to the grid. All three share the same cells - keyed by
 their row/column pair, so switching layouts doesn't recreate anything, it just transitions each cell
 to its new position and size:
 

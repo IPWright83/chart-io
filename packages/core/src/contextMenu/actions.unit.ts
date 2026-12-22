@@ -124,35 +124,46 @@ describe("createPivotAction", () => {
         expect(createPivotAction(pivotableState).disabled).toBe(false);
     });
 
-    it("labels itself with the pivot it will switch to, cycling grid -> x -> y -> grid", () => {
-        const gridState = { event: defaultEventState, chart: { ...defaultChartState, pivotable: true, pivot: undefined } };
-        const xState = { event: defaultEventState, chart: { ...defaultChartState, pivotable: true, pivot: "x" as const } };
-        const yState = { event: defaultEventState, chart: { ...defaultChartState, pivotable: true, pivot: "y" as const } };
+    const stateFor = (pivot: "x" | "y" | undefined, pivotable = true) => ({
+        event: defaultEventState,
+        chart: { ...defaultChartState, pivotable, pivot },
+    });
+    const segmentIds = (pivot: "x" | "y" | undefined) => createPivotAction(stateFor(pivot)).activeSegments.map((s) => s.id);
 
-        expect(createPivotAction(gridState).label).toBe("Pivot: x");
-        expect(createPivotAction(xState).label).toBe("Pivot: y");
-        expect(createPivotAction(yState).label).toBe("Pivot: grid");
+    it("offers rows and columns as its two sub-segments from the grid", () => {
+        expect(segmentIds(undefined)).toEqual(["pivot-rows", "pivot-columns"]);
     });
 
-    it("dispatches chartActions.setPivot with the next pivot when selected", () => {
-        const xState = { event: defaultEventState, chart: { ...defaultChartState, pivotable: true, pivot: "x" as const } };
+    it("swaps the current layout's sub-segment for a back-to-grid one once pivoted", () => {
+        expect(segmentIds("x")).toEqual(["pivot-grid", "pivot-columns"]);
+        expect(segmentIds("y")).toEqual(["pivot-rows", "pivot-grid"]);
+    });
+
+    it.each([
+        [undefined, "pivot-rows", "x"],
+        [undefined, "pivot-columns", "y"],
+        ["x", "pivot-columns", "y"],
+        ["x", "pivot-grid", undefined],
+        ["y", "pivot-rows", "x"],
+        ["y", "pivot-grid", undefined],
+    ] as const)("from pivot %s, selecting %s dispatches setPivot(%s)", (pivot, segmentId, expected) => {
         const dispatch = jest.fn();
-        createPivotAction(xState).onSelect(dispatch);
+        createPivotAction(stateFor(pivot))
+            .activeSegments.find((s) => s.id === segmentId)
+            .onSelect(dispatch);
 
-        expect(dispatch).toHaveBeenCalledWith(expect.objectContaining({ type: "chart/setPivot", payload: "y" }));
+        expect(dispatch).toHaveBeenCalledWith(expect.objectContaining({ type: "chart/setPivot", payload: expected }));
     });
 
-    it("swaps its columns activeSegment for a cancel icon once already on \"y\", since selecting it now returns to the grid", () => {
-        const gridState = { event: defaultEventState, chart: { ...defaultChartState, pivotable: true, pivot: undefined } };
-        const xState = { event: defaultEventState, chart: { ...defaultChartState, pivotable: true, pivot: "x" as const } };
-        const yState = { event: defaultEventState, chart: { ...defaultChartState, pivotable: true, pivot: "y" as const } };
+    it("does nothing when the parent Pivot item itself is selected", () => {
+        const dispatch = jest.fn();
+        createPivotAction(stateFor(undefined)).onSelect(dispatch);
+        expect(dispatch).not.toHaveBeenCalled();
+    });
 
-        const [, columnsSegmentAtGrid] = createPivotAction(gridState).activeSegments;
-        const [, columnsSegmentAtX] = createPivotAction(xState).activeSegments;
-        const [, columnsSegmentAtY] = createPivotAction(yState).activeSegments;
-
-        expect(columnsSegmentAtGrid).toBe(columnsSegmentAtX);
-        expect(columnsSegmentAtY).not.toBe(columnsSegmentAtGrid);
+    it("disables its sub-segments too while not pivotable", () => {
+        const { activeSegments } = createPivotAction(stateFor(undefined, false));
+        expect(activeSegments.every((s) => s.disabled)).toBe(true);
     });
 });
 
