@@ -37,7 +37,7 @@ export interface IHeatmapPlotProps {
     /**
      * The sequential color range a cell's `value` is mapped along - 2 or more colors, interpolated
      * between as equally spaced stops from the lowest to the highest value in the data. Defaults to a
-     * 2-stop ramp from the theme's background to its first series color
+     * 2-stop ramp from a light tint of the theme's first series color to that color at full strength
      */
     colors?: IColor[];
     /**

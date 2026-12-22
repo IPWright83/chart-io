@@ -34,11 +34,14 @@ export const contextMenuIcons = {
 
     /** Three vertical bars of different heights - reads as a vertical (column) bar chart. Used as
      * one of the "Pivot" action's `activeSegments`, for the column-stacked-bar layout. See `pivotRows`
-     * for why it's thicker/more inset than a regular icon */
+     * for why it's thicker/more inset than a regular icon. Shifted 2px left of where the bars would
+     * otherwise sit (evenly spaced across the viewBox) - its mini segment is a tilted wedge, not a
+     * plain square, so a glyph centered in the viewBox itself reads as sitting too close to the
+     * wedge's right edge */
     pivotColumns: `<svg ${DEFAULTS}>
-        <line x1="5" y1="20" x2="5" y2="15" stroke-width="3" />
-        <line x1="12" y1="20" x2="12" y2="4" stroke-width="3" />
-        <line x1="19" y1="20" x2="19" y2="11" stroke-width="3" />
+        <line x1="3" y1="20" x2="3" y2="15" stroke-width="3" />
+        <line x1="10" y1="20" x2="10" y2="4" stroke-width="3" />
+        <line x1="17" y1="20" x2="17" y2="11" stroke-width="3" />
     </svg>`,
 
     /** A simple X - used as one of the "Pivot" action's `activeSegments` in place of `pivotColumns`

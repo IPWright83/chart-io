@@ -219,7 +219,11 @@ export function useHeatmapLayout({ rows, columns, value, colors }: IUseHeatmapLa
     const yScale = useSelector((s: IState) => chartSelectors.scales.getScale(s, yField, "plot"));
 
     return useMemo(() => {
-        const palette = colors ?? [theme.background, theme.series.colors[0]];
+        // A ramp starting from the theme's background itself reads as pure white at the low end - all
+        // but invisible against the chart's own background. Starting a quarter of the way toward the
+        // series color instead keeps the low end visibly tinted while still reading as "low" next to
+        // the full-strength color at the high end
+        const palette = colors ?? [interpolateColors([theme.background, theme.series.colors[0]], 0.25), theme.series.colors[0]];
 
         // An odd-length palette (3, 5, ...) has a designated middle stop - the diverging convention
         // for e.g. a correlation matrix, where that stop should land on 0 rather than the data's
