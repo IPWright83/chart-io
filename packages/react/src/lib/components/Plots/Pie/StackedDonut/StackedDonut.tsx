@@ -1,6 +1,6 @@
 import React from "react";
 
-import { useChartProps } from "../../../../hooks";
+import { useChartProps, usePlotChecks } from "../../../../hooks";
 import { withCanvas, withRadialPlot, withSVG } from "../../../../hoc";
 
 import { IStackedDonutBaseProps, StackedDonutBase } from "./StackedDonutBase";
@@ -22,6 +22,12 @@ const SVGStackedDonut = withSVG(withRadialPlot<IStackedDonutProps>(StackedDonutB
  * @return             The StackedDonut plot component
  */
 export function StackedDonut(plotProps: IStackedDonutProps) {
+    usePlotChecks("StackedDonut", plotProps, {
+        chart: "RadialChart",
+        fields: ["categories", "value"],
+        requiresVirtualCanvas: true,
+    });
+
     const { useCanvas = false, ...props } = useChartProps(plotProps);
 
     if (useCanvas) {

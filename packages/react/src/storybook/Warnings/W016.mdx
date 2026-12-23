@@ -1,0 +1,29 @@
+import { Meta } from "@storybook/blocks";
+
+<Meta title="Errors & Warnings/Warnings/W016" />
+
+# W016 Invalid Theme
+
+> `The theme prop of <${componentName}> is invalid, ${problem}`
+
+This is only reported by development builds.
+
+## Cause
+
+The `theme` of the chart contains a value that can't be used. One of:
+
+-   The name of a theme that doesn't exist. The names are case sensitive
+-   `shape.cornerRadius` which is negative, or isn't a number
+-   `shape.sketch.fillStyle` which isn't one of the available styles
+-   Another setting within `shape.sketch`, such as `roughness`, which is negative or isn't a number
+
+## Fix
+
+Change the value to the one that the message suggests. The available values are:
+
+| Setting                                                                     | Values                                                                                 |
+| --------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| `theme`                                                                     | `"light"`, `"dark"` or a custom theme                                                  |
+| `shape.cornerRadius`                                                        | A number of 0 or more                                                                  |
+| `shape.sketch.fillStyle`                                                    | `hachure`, `solid`, `zigzag`, `cross-hatch`, `dots`, `dashed` or `zigzag-line`         |
+| `shape.sketch` `roughness`, `bowing`, `hachureGap`, `fillWeight`, `strokeWidth` | A number of 0 or more                                                              |

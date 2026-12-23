@@ -3,7 +3,7 @@ import { chartSelectors, IState } from "@chart-io/core";
 import React from "react";
 import { useSelector } from "react-redux";
 
-import { useChartProps } from "../../../../hooks";
+import { useChartProps, usePlotChecks } from "../../../../hooks";
 import { withCanvas, withSVG, withXYPlot } from "../../../../hoc";
 
 import { GroupedBarBase, IGroupedBarBaseProps } from "./GroupedBarBase";
@@ -24,6 +24,13 @@ const GroupedSVGBar = withSVG(withXYPlot<IGroupedBarProps>(GroupedBarBase), "plo
  * @return             The Bar plot component
  */
 export function GroupedBar(plotProps: IGroupedBarProps) {
+    usePlotChecks("GroupedBar", plotProps, {
+        chart: "XYChart",
+        fields: ["xs", "y"],
+        scales: { xs: "XAxis", y: "YAxis" },
+        requiresVirtualCanvas: true,
+    });
+
     const { useCanvas = false, colors, ...props } = useChartProps(plotProps);
     const theme = useSelector((s: IState) => chartSelectors.theme(s));
     const palette = colors || theme.series.colors;

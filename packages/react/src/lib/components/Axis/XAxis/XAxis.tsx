@@ -2,6 +2,7 @@ import type { IPosition, IScaleType, IValue } from "@chart-io/core";
 import React from "react";
 
 import { Axis, IAxisProps } from "../Axis";
+import { useAxisChecks } from "../../../hooks";
 import { XScale } from "../../Scale";
 
 export interface IXAxisProps extends Omit<IAxisProps, "position"> {
@@ -42,6 +43,8 @@ export function XAxis({
     tickValues,
     domain,
 }: IXAxisProps) {
+    useAxisChecks("XAxis", { fields, scaleType, domain, aggregate });
+
     return (
         <React.Fragment>
             <Axis

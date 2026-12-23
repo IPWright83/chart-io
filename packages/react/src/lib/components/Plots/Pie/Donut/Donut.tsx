@@ -1,6 +1,6 @@
 import React from "react";
 
-import { useChartProps } from "../../../../hooks";
+import { useChartProps, usePlotChecks } from "../../../../hooks";
 import { withCanvas, withRadialPlot, withSVG } from "../../../../hoc";
 
 import { DonutBase, IDonutBaseProps } from "./DonutBase";
@@ -21,6 +21,12 @@ const SVGDonut = withSVG(withRadialPlot<IDonutProps>(DonutBase), "plot donut");
  * @return             The Donut plot component
  */
 export function Donut(plotProps: IDonutProps) {
+    usePlotChecks("Donut", plotProps, {
+        chart: "RadialChart",
+        fields: ["category", "value"],
+        requiresVirtualCanvas: true,
+    });
+
     const { useCanvas = false, ...props } = useChartProps(plotProps);
 
     if (useCanvas) {

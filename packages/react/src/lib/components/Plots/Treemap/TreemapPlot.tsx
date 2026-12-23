@@ -1,6 +1,6 @@
 import React from "react";
 
-import { useChartProps } from "../../../hooks";
+import { useChartProps, usePlotChecks } from "../../../hooks";
 import { withCanvas, withSVG } from "../../../hoc";
 
 import { ITreemapBaseProps, TreemapBase } from "./TreemapBase";
@@ -23,6 +23,11 @@ const SVGTreemapPlot = withSVG(TreemapBase, "plot treemap");
  * @return             The TreemapPlot component
  */
 export function TreemapPlot(plotProps: ITreemapPlotProps) {
+    usePlotChecks("TreemapPlot", plotProps, {
+        fields: ["categories", "value"],
+        requiresVirtualCanvas: true,
+    });
+
     const { useCanvas = false, ...props } = useChartProps(plotProps);
 
     if (useCanvas) {

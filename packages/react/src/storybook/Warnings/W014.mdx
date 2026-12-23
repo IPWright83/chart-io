@@ -1,0 +1,28 @@
+import { Meta } from "@storybook/blocks";
+
+<Meta title="Errors & Warnings/Warnings/W014" />
+
+# W014 Chart Level Props Not Received
+
+> `<${componentName}> didn't receive the chart level props (e.g. useCanvas or onClick), as it has a Redux store but isn't inside of a chart.`
+
+> `<${componentName}> has the useCanvas prop but the chart doesn't, so it won't respond to the mouse.`
+
+This is only reported by development builds.
+
+## Cause
+
+Plots inherit some props, such as `useCanvas`, `animationDuration` and `onClick`, from the chart that they're inside of.
+The plot hasn't been able to do so, because either:
+
+-   It's inside of a Redux `<Provider>`, but not a chart
+-   There are multiple copies of `@chart-io/react` on the page, and the plot is from a different one to the chart
+-   The plot has `useCanvas` but the chart doesn't. The chart is what handles mouse events for a Canvas, so there won't
+    be any tooltips or events for the plot
+
+## Fix
+
+-   Move the plot inside of a chart, such as `<XYChart>`
+-   Check that you've only 1 copy of the package installed, e.g. with `npm ls @chart-io/react`
+-   Set `useCanvas` on the chart rather than on the plot. If you don't need any interactions then use
+    `interactive={false}` on the plot instead

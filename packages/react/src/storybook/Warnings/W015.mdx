@@ -1,0 +1,19 @@
+import { Meta } from "@storybook/blocks";
+
+<Meta title="Errors & Warnings/Warnings/W015" />
+
+# W015 No Space for the Chart
+
+> `The ${prop} prop of <${componentName}> is ${size}, so nothing will be visible. Provide a ${prop} in pixels which is greater than 0`
+
+This is only reported by development builds.
+
+## Cause
+
+The `width` or `height` is `0`, negative, or isn't a number. This often happens when they're based on the size of a
+parent element, which hasn't been given a size itself.
+
+## Fix
+
+Provide a `width` and `height` in pixels, which are also large enough for the `plotMargin`. If you're measuring a
+parent element, then ensure it has a size before the chart is inside of it.

@@ -4,7 +4,7 @@ import React from "react";
 import { useSelector } from "react-redux";
 
 import { IStackedAreaBaseProps, StackedAreaBase } from "./StackedAreaBase";
-import { useChartProps } from "../../../../hooks";
+import { useChartProps, usePlotChecks } from "../../../../hooks";
 import { withCanvas, withSVG, withXYPlot } from "../../../../hoc";
 
 export interface IStackedAreaProps extends Omit<IStackedAreaBaseProps, "interactive" | "layer"> {
@@ -23,6 +23,12 @@ const StackedSVGArea = withSVG(withXYPlot<IStackedAreaProps>(StackedAreaBase), "
  * @return             The Column plot component
  */
 export function StackedArea(plotProps: IStackedAreaProps) {
+    usePlotChecks("StackedArea", plotProps, {
+        chart: "XYChart",
+        fields: ["x", "ys"],
+        scales: { x: "XAxis", ys: "YAxis" },
+    });
+
     const { useCanvas = false, colors, ...props } = useChartProps(plotProps);
     const theme = useSelector((s: IState) => chartSelectors.theme(s));
     const palette = colors || theme.series.colors;

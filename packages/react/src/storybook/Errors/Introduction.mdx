@@ -11,3 +11,7 @@ Ocasionally when using @chart-io you might encounter an error. If this has been 
 # Warnings
 
 You may also encounter warnings when using @chart-io. Again if prefixed these usually indicate a configuration error, often in these cases you will have a partially rendered chart.
+
+# Development Builds
+
+Many of the checks only run in development builds, a short time after the chart has rendered, and each problem is only reported once for a chart. They're disabled when `process.env.NODE_ENV` is `"production"`, so there's no cost to your users. Most bundlers set this for you automatically.

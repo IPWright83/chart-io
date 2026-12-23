@@ -1,7 +1,7 @@
 import React from "react";
 
 import { AreaBase, IAreaBaseProps } from "./AreaBase";
-import { useChartProps } from "../../../../hooks";
+import { useChartProps, usePlotChecks } from "../../../../hooks";
 import { withCanvas, withSVG, withXYPlot } from "../../../../hoc";
 
 export interface IAreaProps extends Omit<IAreaBaseProps, "layer" | "canvas"> {
@@ -20,6 +20,12 @@ const WrappedSVGArea = withSVG<IAreaProps>(withXYPlot(AreaBase), "plot area");
  * @return             The Area plot component
  */
 export function Area(plotProps: IAreaProps) {
+    usePlotChecks("Area", plotProps, {
+        chart: "XYChart",
+        fields: ["x", "y", "y2"],
+        scales: { x: "XAxis", y: "YAxis" },
+    });
+
     const { useCanvas = false, ...props } = useChartProps(plotProps);
 
     if (useCanvas) {

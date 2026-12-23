@@ -34,10 +34,15 @@ export interface IChartContext {
 }
 
 /**
+ * The value of the context for anything that isn't inside of a chart
+ */
+export const NO_CHART: IChartContext = {};
+
+/**
  * Provides the chart level settings to plots. Also used with an empty value to isolate plots from
  * the chart, e.g. for the miniature plots drawn inside of a brush
  */
-export const ChartContext = createContext<IChartContext>({});
+export const ChartContext = createContext<IChartContext>(NO_CHART);
 
 /**
  * Fills in any chart level props (e.g. `useCanvas` or `onClick`) that a plot wasn't explicitly given

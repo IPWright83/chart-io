@@ -1,6 +1,6 @@
 import React from "react";
 
-import { useChartProps } from "../../../../hooks";
+import { useChartProps, usePlotChecks } from "../../../../hooks";
 import { withCanvas, withRadialPlot, withSVG } from "../../../../hoc";
 
 import { IRadialAreaBaseProps, RadialAreaBase } from "./RadialAreaBase";
@@ -21,6 +21,12 @@ const SVGRadialArea = withSVG(withRadialPlot<IRadialAreaProps>(RadialAreaBase), 
  * @return             The RadialArea plot component
  */
 export function RadialArea(plotProps: IRadialAreaProps) {
+    usePlotChecks("RadialArea", plotProps, {
+        chart: "RadialChart",
+        fields: ["x", "y"],
+        scales: { x: "AngleAxis", y: "RadialAxis" },
+    });
+
     const { useCanvas = false, ...props } = useChartProps(plotProps);
 
     if (useCanvas) {

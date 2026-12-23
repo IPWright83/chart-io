@@ -1,0 +1,31 @@
+import { Meta } from "@storybook/blocks";
+
+<Meta title="Errors & Warnings/Errors/E009" />
+
+# E009 Plot Outside of a Matching Chart
+
+> `<${componentName}> isn't inside of a chart. Move it inside of a <${chartName}> component`
+
+> `<${componentName}> can't be used inside of a <${chartFamily}>. Move it inside of a <${chart}> component`
+
+This is only reported by development builds.
+
+## Cause
+
+A plot relies upon the chart it's inside of for its data, dimensions, scales & theme. Either there isn't
+a chart at all, or it's the wrong type. For example `<Columns>` needs the `<XYChart>`, and `<Donut>` needs the
+`<RadialChart>`.
+
+## Fix
+
+Move the plot inside of the type of chart the message suggests:
+
+```jsx
+<XYChart data={data}>
+    <YAxis fields={["sales"]} />
+    <XAxis fields={["month"]} scaleType="band" />
+    <Column x="month" y="sales" />
+</XYChart>
+```
+
+Some charts, such as `<Sankey>` or `<Treemap>`, are complete by themselves and don't need to be placed inside of another.

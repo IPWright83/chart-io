@@ -4,7 +4,7 @@ import type { IColor, IData, IHierarchyNode, IOnClick, IOnMouseOut, IOnMouseOver
 import React from "react";
 import { useSelector } from "react-redux";
 
-import { useChartProps, useLegendItems } from "../../../hooks";
+import { useChartProps, useLegendItems, usePlotChecks } from "../../../hooks";
 import { withCanvas, withSVG } from "../../../hoc";
 
 import { ILabelsPlotProps, LabelsPlot } from "../LabelsPlot";
@@ -108,6 +108,11 @@ export interface IDendrogramPlotProps {
  * @return             The DendrogramPlot component
  */
 export function DendrogramPlot(plotProps: IDendrogramPlotProps) {
+    usePlotChecks("DendrogramPlot", plotProps, {
+        fields: ["categories", "value"],
+        requiresVirtualCanvas: true,
+    });
+
     const {
         useCanvas = false,
         categories,

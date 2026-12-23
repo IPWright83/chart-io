@@ -1,6 +1,8 @@
 import React, { forwardRef } from "react";
 import { ICompassPosition, IMargin } from "@chart-io/core";
 
+import { ChartFamilyContext } from "../../hooks";
+
 import { Chart, IChartProps, IChartRef } from "../Chart";
 import { ContextMenuOverlay } from "../ContextMenu";
 import { Crosshair } from "../Crosshair";
@@ -53,22 +55,24 @@ export const XYChart = forwardRef<IChartRef, IXYChartProps>(
         const showCrosshair = !showDroplines;
 
         return (
-            <Chart ref={ref} {...props}>
-                <EventReceiver />
-                <RectangleClipPath />
-                {children}
-                {showCrosshair && <Crosshair />}
-                <Markers onlyNearest={!groupEvents} />
-                {showDroplines && <Droplines onlyNearest={!groupEvents} />}
-                {props.zoomBrush && (
-                    <ZoomBrush type={props.zoomBrush} margin={props.brushMargin}>
-                        {children}
-                    </ZoomBrush>
-                )}
-                <TooltipOverlay onlyNearest={!groupEvents} />
-                <LegendOverlay position={legendPosition} />
-                {contextMenu && <ContextMenuOverlay />}
-            </Chart>
+            <ChartFamilyContext.Provider value="XYChart">
+                <Chart ref={ref} {...props}>
+                    <EventReceiver />
+                    <RectangleClipPath />
+                    {children}
+                    {showCrosshair && <Crosshair />}
+                    <Markers onlyNearest={!groupEvents} />
+                    {showDroplines && <Droplines onlyNearest={!groupEvents} />}
+                    {props.zoomBrush && (
+                        <ZoomBrush type={props.zoomBrush} margin={props.brushMargin}>
+                            {children}
+                        </ZoomBrush>
+                    )}
+                    <TooltipOverlay onlyNearest={!groupEvents} />
+                    <LegendOverlay position={legendPosition} />
+                    {contextMenu && <ContextMenuOverlay />}
+                </Chart>
+            </ChartFamilyContext.Provider>
         );
     },
 );

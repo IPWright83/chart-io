@@ -1,0 +1,25 @@
+import { Meta } from "@storybook/blocks";
+
+<Meta title="Errors & Warnings/Warnings/W012" />
+
+# W012 Field Not Found
+
+> `The "${field}" field in the ${prop} prop of <${componentName}> doesn't exist in the data. Did you mean "${suggestion}"?`
+
+This is only reported by development builds.
+
+## Cause
+
+A plot or an axis refers to a field that isn't in any row of the chart's `data`. This is usually because of a
+typo, or because the field has since been renamed. Field names are case sensitive.
+
+A plot that draws multiple series, such as `<Columns>`, reports the individual plot (e.g. `<Column>`) that
+was given the field.
+
+## Fix
+
+Change the prop to the name of a field in your data. If there's a similar field then the message will
+suggest it, otherwise it will list all of the available ones.
+
+An axis which deliberately uses a name that isn't in the data, such as the `<AngleAxis>` of a `<Radar>`, needs
+to be given a `domain`.

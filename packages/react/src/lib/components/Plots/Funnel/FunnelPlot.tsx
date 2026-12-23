@@ -1,6 +1,6 @@
 import React from "react";
 
-import { useChartProps } from "../../../hooks";
+import { useChartProps, usePlotChecks } from "../../../hooks";
 import { withCanvas, withSVG } from "../../../hoc";
 
 import { FunnelBase, IFunnelBaseProps } from "./FunnelBase";
@@ -23,6 +23,11 @@ const SVGFunnelPlot = withSVG(FunnelBase, "plot funnel");
  * @return             The FunnelPlot component
  */
 export function FunnelPlot(plotProps: IFunnelPlotProps) {
+    usePlotChecks("FunnelPlot", plotProps, {
+        fields: ["category", "value"],
+        requiresVirtualCanvas: true,
+    });
+
     const { useCanvas = false, ...props } = useChartProps(plotProps);
 
     if (useCanvas) {

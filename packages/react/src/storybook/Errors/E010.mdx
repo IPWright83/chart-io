@@ -1,0 +1,28 @@
+import { Meta } from "@storybook/blocks";
+
+<Meta title="Errors & Warnings/Errors/E010" />
+
+# E010 Missing Axis
+
+> `<${componentName}> can't be drawn as there's no scale for the "${field}" field in the ${prop} prop. Add an axis for it, such as <${axis} fields={["${field}"]} />`
+
+This is only reported by development builds.
+
+## Cause
+
+Plots use a scale to turn the values in your data into a position. These are normally created by an axis, but
+none of the axes in the chart have the field that this plot uses in their `fields`, so it can't be drawn.
+
+## Fix
+
+Add the axis that the message suggests, or add the field to the `fields` of an existing axis:
+
+```jsx
+<XYChart data={data}>
+    <YAxis fields={["sales", "costs"]} />
+    <XAxis fields={["month"]} scaleType="band" />
+    <Columns x="month" ys={["sales", "costs"]} grouped />
+</XYChart>
+```
+
+If you don't want the axis to be visible, use a scale (e.g. `<XScale>` or `<YScale>`) instead.

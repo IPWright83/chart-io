@@ -1,6 +1,6 @@
 import React from "react";
 
-import { useChartProps } from "../../../hooks";
+import { useChartProps, usePlotChecks } from "../../../hooks";
 import { withCanvas, withSVG } from "../../../hoc";
 
 import { IWordCloudBaseProps, WordCloudBase } from "./WordCloudBase";
@@ -23,6 +23,11 @@ const SVGWordCloudPlot = withSVG(WordCloudBase, "plot word-cloud");
  * @return             The WordCloudPlot component
  */
 export function WordCloudPlot(plotProps: IWordCloudPlotProps) {
+    usePlotChecks("WordCloudPlot", plotProps, {
+        fields: ["category", "value"],
+        requiresVirtualCanvas: true,
+    });
+
     const { useCanvas = false, ...props } = useChartProps(plotProps);
 
     if (useCanvas) {

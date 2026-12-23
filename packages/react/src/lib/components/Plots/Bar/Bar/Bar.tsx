@@ -1,6 +1,6 @@
 import React from "react";
 
-import { useChartProps } from "../../../../hooks";
+import { useChartProps, usePlotChecks } from "../../../../hooks";
 import { withCanvas, withSVG, withXYPlot } from "../../../../hoc";
 
 import { BarBase, IBarBaseProps } from "./BarBase";
@@ -21,6 +21,13 @@ const SVGBar = withSVG(withXYPlot<IBarProps>(BarBase), "plot bar");
  * @return             The Bar plot component
  */
 export function Bar(plotProps: IBarProps) {
+    usePlotChecks("Bar", plotProps, {
+        chart: "XYChart",
+        fields: ["x", "y"],
+        scales: { x: "XAxis", y: "YAxis" },
+        requiresVirtualCanvas: true,
+    });
+
     const { useCanvas = false, ...props } = useChartProps(plotProps);
 
     if (useCanvas) {
