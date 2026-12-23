@@ -4,7 +4,7 @@ import type { IColor, IData, IHierarchyNode, IOnClick, IOnMouseOut, IOnMouseOver
 import React from "react";
 import { useSelector } from "react-redux";
 
-import { useChartProps, useDatumContextMenu, useLegendItems } from "../../../hooks";
+import { useChartProps, useDatumContextMenu, useLegendItems, usePlotChecks } from "../../../hooks";
 import { withCanvas, withSVG } from "../../../hoc";
 
 import { ILabelsPlotProps, LabelsPlot } from "../LabelsPlot";
@@ -101,6 +101,11 @@ export interface ICirclePackingPlotProps {
  * @return             The CirclePackingPlot component
  */
 export function CirclePackingPlot(plotProps: ICirclePackingPlotProps) {
+    usePlotChecks("CirclePackingPlot", plotProps, {
+        fields: ["categories", "value"],
+        requiresVirtualCanvas: true,
+    });
+
     const {
         useCanvas = false,
         categories,

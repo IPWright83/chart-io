@@ -5,7 +5,7 @@ import React, { useCallback, useRef } from "react";
 import { useSelector } from "react-redux";
 
 import { withCanvas, withSVG } from "../../../hoc";
-import { useChartProps, useColorLegend, useDatumContextMenu } from "../../../hooks";
+import { useChartProps, useColorLegend, useDatumContextMenu, usePlotChecks } from "../../../hooks";
 import { IRectsPlotProps, RectsPlot } from "../RectsPlot";
 import { useFocused } from "../useFocused";
 import { useTooltip } from "../useTooltip";
@@ -76,6 +76,12 @@ export interface IHeatmapPlotProps {
  * @return             The HeatmapPlot component
  */
 export function HeatmapPlot(plotProps: IHeatmapPlotProps) {
+    usePlotChecks("HeatmapPlot", plotProps, {
+        chart: "XYChart",
+        fields: ["rows", "columns", "value"],
+        requiresVirtualCanvas: true,
+    });
+
     const {
         useCanvas = false,
         rows,

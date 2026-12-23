@@ -2,7 +2,7 @@ import type { IScaleType, IValue } from "@chart-io/core";
 
 import React from "react";
 
-import { useArray, useSizeLegend } from "../../../hooks";
+import { useArray, useAxisChecks, useSizeLegend } from "../../../hooks";
 import { ZScale } from "../../Scale";
 
 export interface IZAxisProps {
@@ -59,6 +59,8 @@ export function ZAxis({
     tickValues,
     tickFormat,
 }: IZAxisProps) {
+    useAxisChecks("ZAxis", { fields, scaleType, domain });
+
     const fieldsArray = useArray(fields);
     const field = fieldsArray[0];
 

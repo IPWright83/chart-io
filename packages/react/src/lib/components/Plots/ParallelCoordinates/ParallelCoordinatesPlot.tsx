@@ -1,6 +1,6 @@
 import React from "react";
 
-import { useChartProps } from "../../../hooks";
+import { useChartProps, usePlotChecks } from "../../../hooks";
 import { withCanvas, withSVG } from "../../../hoc";
 
 import { IParallelCoordinatesPlotBaseProps, ParallelCoordinatesPlotBase } from "./ParallelCoordinatesPlotBase";
@@ -31,6 +31,12 @@ const SVGParallelCoordinatesPlot = withSVG<IParallelCoordinatesPlotBaseProps>(
  * @return             The ParallelCoordinatesPlot component
  */
 export function ParallelCoordinatesPlot(plotProps: IParallelCoordinatesPlotProps) {
+    // Unlike other plots, the color is also the name of a field
+    usePlotChecks("ParallelCoordinatesPlot", plotProps, {
+        fields: ["dimensions", "name", "color"],
+        requiresVirtualCanvas: true,
+    });
+
     const { useCanvas = false, ...props } = useChartProps(plotProps);
 
     if (useCanvas) {

@@ -8,7 +8,8 @@ import { logError } from "../logger";
  * @return {Boolean}                 True if the scale is valid
  */
 export function ensureBandwidth(bandwidth: number, componentName: string): boolean {
-    if (bandwidth === 0) {
+    // A continuous scale calculates a negative bandwidth when the values are too close together
+    if (bandwidth <= 0) {
         // prettier-ignore
         logError("E001", `Incompatible scale for a <${componentName} />. Are you missing the \`scaleType="band"\` in your <Axis /> or <AutoScale /> component?`);
 

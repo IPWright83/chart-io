@@ -4,7 +4,7 @@ import type { IScaleType, IValue } from "@chart-io/core";
 import React, { useEffect, useRef } from "react";
 import { useSelector } from "react-redux";
 
-import { useArray } from "../../../hooks";
+import { useArray, useAxisChecks } from "../../../hooks";
 import { AngleScale } from "../../Scale";
 
 export interface IAngleAxisProps {
@@ -54,6 +54,8 @@ export function AngleAxis({
     tickFormat = (value) => `${value}`,
     ticks = 8,
 }: IAngleAxisProps) {
+    useAxisChecks("AngleAxis", { fields, scaleType, domain });
+
     const fieldsArray = useArray(fields);
     const field = fieldsArray[0];
 

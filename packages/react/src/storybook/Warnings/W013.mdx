@@ -1,0 +1,31 @@
+import { Meta } from "@storybook/blocks";
+
+<Meta title="Errors & Warnings/Warnings/W013" />
+
+# W013 Values Don't Suit the Scale
+
+> `The "${field}" field contains ${type} values (e.g. ${value}), but the scaleType prop of <${componentName}> is "${scaleType}" which ${problem}`
+
+This is only reported by development builds.
+
+## Cause
+
+The `scaleType` of the axis can't represent the values in your data, so plots using it will be missing or in the
+wrong position. Each type of scale expects different values:
+
+| Scale Type                 | Values                                                                      |
+| -------------------------- | --------------------------------------------------------------------------- |
+| `linear`, `power`          | Numbers. A number within a string, such as `"10"`, isn't suitable           |
+| `log`                      | Numbers which are greater than 0                                            |
+| `time`                     | A `Date`, or a timestamp in milliseconds. Not a string, a year or seconds   |
+| `band`, `point`            | Anything                                                                    |
+
+## Fix
+
+Either convert the values before providing them to the chart:
+
+```js
+const chartData = data.map((d) => ({ ...d, sales: Number(d.sales), date: new Date(d.date) }));
+```
+
+Or change the `scaleType` to one that suits the values. If you leave it out, then it'll be chosen based on your data.

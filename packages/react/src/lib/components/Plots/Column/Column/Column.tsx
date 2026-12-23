@@ -1,6 +1,6 @@
 import React from "react";
 
-import { useChartProps } from "../../../../hooks";
+import { useChartProps, usePlotChecks } from "../../../../hooks";
 import { withCanvas, withSVG, withXYPlot } from "../../../../hoc";
 
 import { ColumnBase, IColumnBaseProps } from "./ColumnBase";
@@ -21,6 +21,13 @@ const SVGColumn = withSVG(withXYPlot<IColumnProps>(ColumnBase), "plot column");
  * @return             The Column plot component
  */
 export function Column(plotProps: IColumnProps) {
+    usePlotChecks("Column", plotProps, {
+        chart: "XYChart",
+        fields: ["x", "y"],
+        scales: { x: "XAxis", y: "YAxis" },
+        requiresVirtualCanvas: true,
+    });
+
     const { useCanvas = false, ...props } = useChartProps(plotProps);
 
     if (useCanvas) {

@@ -3,7 +3,7 @@ import { chartSelectors, IState } from "@chart-io/core";
 import React from "react";
 import { useSelector } from "react-redux";
 
-import { useChartProps } from "../../../../hooks";
+import { useChartProps, usePlotChecks } from "../../../../hooks";
 import { withCanvas, withSVG, withXYPlot } from "../../../../hoc";
 
 import { IStackedColumnBaseProps, StackedColumnBase } from "./StackedColumnBase";
@@ -24,6 +24,13 @@ const StackedSVGColumn = withSVG(withXYPlot<IStackedColumnProps>(StackedColumnBa
  * @return             The Column plot component
  */
 export function StackedColumn(plotProps: IStackedColumnProps) {
+    usePlotChecks("StackedColumn", plotProps, {
+        chart: "XYChart",
+        fields: ["x", "ys"],
+        scales: { x: "XAxis", ys: "YAxis" },
+        requiresVirtualCanvas: true,
+    });
+
     const { useCanvas = false, colors, ...props } = useChartProps(plotProps);
     const theme = useSelector((s: IState) => chartSelectors.theme(s));
     const palette = colors || theme.series.colors;

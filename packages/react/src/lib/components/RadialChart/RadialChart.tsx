@@ -1,5 +1,7 @@
 import React, { forwardRef } from "react";
 
+import { ChartFamilyContext } from "../../hooks";
+
 import { CenterValueOverlay } from "../CenterValueOverlay";
 import { Chart, IChartProps, IChartRef } from "../Chart";
 import { ContextMenuOverlay } from "../ContextMenu";
@@ -42,15 +44,17 @@ export const RadialChart = forwardRef<IChartRef, IRadialChartProps>(
         const showCenterValue = centerValue ?? hasCenterHolePlot(children);
 
         return (
-            <Chart ref={ref} {...props}>
-                <EventReceiver />
-                {children}
-                {showCenterValue ? <CenterValueOverlay /> : <TooltipOverlay onlyNearest={true} />}
-                <Markers onlyNearest={true} />
-                <LegendOverlay />
-                {breadcrumb && <ZoomBreadcrumb />}
-                {contextMenu && <ContextMenuOverlay />}
-            </Chart>
+            <ChartFamilyContext.Provider value="RadialChart">
+                <Chart ref={ref} {...props}>
+                    <EventReceiver />
+                    {children}
+                    {showCenterValue ? <CenterValueOverlay /> : <TooltipOverlay onlyNearest={true} />}
+                    <Markers onlyNearest={true} />
+                    <LegendOverlay />
+                    {breadcrumb && <ZoomBreadcrumb />}
+                    {contextMenu && <ContextMenuOverlay />}
+                </Chart>
+            </ChartFamilyContext.Provider>
         );
     },
 );

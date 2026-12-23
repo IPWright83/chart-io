@@ -3,6 +3,7 @@ export * from "./useLegendItems";
 export * from "./useRender";
 export * from "./useArray";
 export * from "./useChartProps";
+export * from "./useDevelopmentChecks";
 export * from "./useSizeLegend";
 export * from "./useColorLegend";
 export * from "./useDatumContextMenu";

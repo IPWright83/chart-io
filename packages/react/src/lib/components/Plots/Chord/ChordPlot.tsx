@@ -4,7 +4,7 @@ import type { IColor, IOnClick, IOnMouseOut, IOnMouseOver } from "@chart-io/core
 import React from "react";
 import { useSelector } from "react-redux";
 
-import { useChartProps, useLegendItems } from "../../../hooks";
+import { useChartProps, useLegendItems, usePlotChecks } from "../../../hooks";
 import { withCanvas, withSVG } from "../../../hoc";
 
 import { ILabelsPlotProps, LabelsPlot } from "../LabelsPlot";
@@ -103,6 +103,11 @@ export interface IChordPlotProps {
  * @return             The ChordPlot component
  */
 export function ChordPlot(plotProps: IChordPlotProps) {
+    usePlotChecks("ChordPlot", plotProps, {
+        fields: ["source", "target", "value"],
+        requiresVirtualCanvas: true,
+    });
+
     const {
         useCanvas = false,
         source,

@@ -4,7 +4,7 @@ import type { IColor, IData, IOnClick, IOnMouseOut, IOnMouseOver, ISankeyGraphDa
 import React from "react";
 import { useSelector } from "react-redux";
 
-import { useChartProps, useLegendItems } from "../../../hooks";
+import { useChartProps, useLegendItems, usePlotChecks } from "../../../hooks";
 import { withCanvas, withSVG } from "../../../hoc";
 
 import { ILabelsPlotProps, LabelsPlot } from "../LabelsPlot";
@@ -100,6 +100,11 @@ export interface ISankeyPlotProps {
  * @return             The SankeyPlot component
  */
 export function SankeyPlot(plotProps: ISankeyPlotProps) {
+    usePlotChecks("SankeyPlot", plotProps, {
+        fields: ["categories", "value"],
+        requiresVirtualCanvas: true,
+    });
+
     const {
         useCanvas = false,
         categories,

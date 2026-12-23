@@ -1,6 +1,6 @@
 import React from "react";
 
-import { useChartProps } from "../../../../hooks";
+import { useChartProps, usePlotChecks } from "../../../../hooks";
 import { withCanvas, withRadialPlot, withSVG } from "../../../../hoc";
 
 import { IRadarSeriesBaseProps, RadarSeriesBase } from "./RadarSeriesBase";
@@ -22,6 +22,14 @@ const SVGRadarSeries = withSVG(withRadialPlot<IRadarSeriesProps>(RadarSeriesBase
  * @return             The RadarSeries plot component
  */
 export function RadarSeries(plotProps: IRadarSeriesProps) {
+    // The category isn't checked as it's just a name to share the scale, rather than a field in the data
+    usePlotChecks("RadarSeries", plotProps, {
+        chart: "RadialChart",
+        fields: ["name", "ys"],
+        scales: { ys: "RadialAxis" },
+        requiresVirtualCanvas: true,
+    });
+
     const { useCanvas = false, ...props } = useChartProps(plotProps);
 
     if (useCanvas) {

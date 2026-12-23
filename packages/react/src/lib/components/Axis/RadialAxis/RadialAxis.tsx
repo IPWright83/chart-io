@@ -4,7 +4,7 @@ import type { IScaleType, IValue } from "@chart-io/core";
 import React, { useEffect, useRef } from "react";
 import { useSelector } from "react-redux";
 
-import { useArray } from "../../../hooks";
+import { useArray, useAxisChecks } from "../../../hooks";
 import { RadiusScale } from "../../Scale";
 
 export interface IRadialAxisProps {
@@ -67,6 +67,8 @@ export function RadialAxis({
     ticks = 5,
     tickFormat,
 }: IRadialAxisProps) {
+    useAxisChecks("RadialAxis", { fields, scaleType, domain, aggregate });
+
     const fieldsArray = useArray(fields);
 
     // A single field (or an aggregate of several) resolves to one real, meaningful scale, so the

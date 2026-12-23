@@ -4,7 +4,7 @@ import type { IColor, IData, IHierarchyNode, IOnClick, IOnMouseOut, IOnMouseOver
 import React from "react";
 import { useSelector } from "react-redux";
 
-import { useChartProps, useLegendItems } from "../../../hooks";
+import { useChartProps, useLegendItems, usePlotChecks } from "../../../hooks";
 import { withCanvas, withSVG } from "../../../hoc";
 
 import { ILabelsPlotProps, LabelsPlot } from "../LabelsPlot";
@@ -109,6 +109,12 @@ export interface IRadialDendrogramPlotProps {
  * @return             The RadialDendrogramPlot component
  */
 export function RadialDendrogramPlot(plotProps: IRadialDendrogramPlotProps) {
+    usePlotChecks("RadialDendrogramPlot", plotProps, {
+        chart: "RadialChart",
+        fields: ["categories", "value"],
+        requiresVirtualCanvas: true,
+    });
+
     const {
         useCanvas = false,
         categories,

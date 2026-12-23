@@ -4,7 +4,7 @@ import type { IData, ILabeller, IMargin, IOnClick, IOnMouseOut, IOnMouseOver, IT
 import React, { forwardRef, useEffect, useImperativeHandle, useMemo, useRef } from "react";
 import { useStore } from "react-redux";
 
-import { ChartContext } from "../../hooks";
+import { ChartContext, useChartChecks } from "../../hooks";
 import { VirtualCanvas } from "../VirtualCanvas";
 
 import { exportAsImage } from "./exportAsImage";
@@ -116,6 +116,8 @@ export const Chart = forwardRef<IChartRef, IChartBaseProps>((props, ref) => {
 
     const store = useStore();
     const svgNode = useRef();
+
+    useChartChecks({ width, height, theme });
 
     useImperativeHandle(ref, () => ({
         exportImage: exportAsImage(svgNode.current, theme, width, height),
