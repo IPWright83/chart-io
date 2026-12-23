@@ -20,6 +20,7 @@ const formatLegendValue = d3.format(",.2~f");
 export interface IHeatmapPlotProps {
     /**
      * Should Canvas be used instead of SVG?
+     * @default false
      */
     useCanvas?: boolean;
     /**
@@ -53,9 +54,18 @@ export interface IHeatmapPlotProps {
     /**
      * This is an internally used function to allow the plot to render to a virtual canvas
      */
-    renderVirtualCanvas?: (update: d3.Transition<Element, unknown, any, unknown>) => void;
+    renderVirtualCanvas?: (update: d3.Transition<Element, unknown, d3.BaseType, unknown>) => void;
+    /**
+     * A function that will be triggered whenever the mouse moves over an element for the first time
+     */
     onMouseOver?: IOnMouseOver;
+    /**
+     * A function that will be triggered whenever the mouse moves out an element
+     */
     onMouseOut?: IOnMouseOut;
+    /**
+     * A function that will be triggered whenever the mouse clicks on an element
+     */
     onClick?: IOnClick;
 }
 

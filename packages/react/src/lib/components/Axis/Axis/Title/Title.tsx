@@ -6,6 +6,10 @@ import { useSelector } from "react-redux";
 
 import { getTransform } from "./getTransform";
 
+/**
+ * Renders the title for an Axis
+ * @return The Title component
+ */
 export function Title({ position, title }: ITitleProps) {
     const plotWidth = useSelector((s: IState) => chartSelectors.dimensions.plot.width(s));
     const plotHeight = useSelector((s: IState) => chartSelectors.dimensions.plot.height(s));

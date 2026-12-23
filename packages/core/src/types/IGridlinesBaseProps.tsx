@@ -1,5 +1,6 @@
 import { IPosition } from "./IPosition";
 import { IScale } from "./IScale";
+import { ITicks, ITickValues } from "./ITicks";
 
 export interface IGridlinesBaseProps {
     /**
@@ -13,17 +14,19 @@ export interface IGridlinesBaseProps {
     /**
      * Internal parameter - the SVG useRef layer
      */
-    layer: any;
+    layer: React.MutableRefObject<Element>;
     /**
+     * The approximate number of gridlines, or the interval between them for a time scale. See
      * https://github.com/d3/d3-axis#axis_ticks
      */
-    ticks: any;
+    ticks?: ITicks;
     /**
-     * https://github.com/d3/d3-axis#axis_tickPadding
+     * The padding, in pixels, between a tick and its label. See https://github.com/d3/d3-axis#axis_tickPadding
+     * @default 3
      */
-    tickPadding: number;
+    tickPadding?: number;
     /**
-     * https://github.com/d3/d3-axis#axis_tickValues
+     * The explicit values to draw a gridline for. See https://github.com/d3/d3-axis#axis_tickValues
      */
-    tickValues?: string[];
+    tickValues?: ITickValues;
 }

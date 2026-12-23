@@ -15,17 +15,19 @@ export interface IPlotsProps {
     ys: Array<string>;
 
     /**
-     * The set of colors to use for the different plot
+     * The set of colors to use for the different plots. Defaults to the theme's series colors
      */
     colors?: Array<IColor>;
 
     /**
      * Should the plot be interactive and be able to trigger markers & tooltips?
+     * @default true
      */
     interactive?: boolean;
 
     /**
      * Should this plot use an HTML Canvas instead of SVG?
+     * @default false
      */
     useCanvas?: boolean;
 }

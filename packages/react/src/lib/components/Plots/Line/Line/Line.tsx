@@ -7,6 +7,7 @@ import { LineBase } from "./LineBase";
 export interface ILineProps extends Omit<IPlotProps, "layer" | "canvas"> {
     /**
      * Should Canvas be used instead of SVG?
+     * @default false
      */
     useCanvas?: boolean;
 }

@@ -28,6 +28,7 @@ export interface IXYChartProps extends IChartProps {
 
     /**
      * Should markers & tooltips be grouped together, or only show the nearest one?
+     * @default false
      */
     groupEvents?: boolean;
 
@@ -47,6 +48,12 @@ export interface IXYChartProps extends IChartProps {
     legendPosition?: ICompassPosition;
 }
 
+/**
+ * Represents a chart with an X & Y axis. This should contain the axes & plots (e.g. `<Lines>` or
+ * `<Columns>`) to render, and provides the Legend, Tooltips & other interactions for them
+ * @param  props       The set of React properties
+ * @return             The XYChart component
+ */
 export const XYChart = forwardRef<IChartRef, IXYChartProps>(
     ({ children, groupEvents = false, contextMenu = true, legendPosition, ...props }, ref) => {
         const showDroplines = !groupEvents || shouldShowDroplines(children);
@@ -59,7 +66,7 @@ export const XYChart = forwardRef<IChartRef, IXYChartProps>(
                 {children}
                 {showCrosshair && <Crosshair />}
                 <Markers onlyNearest={!groupEvents} />
-                {showDroplines && <Droplines onlyNearest={!groupEvents} />}
+                {showDroplines && <Droplines />}
                 {props.zoomBrush && (
                     <ZoomBrush type={props.zoomBrush} margin={props.brushMargin}>
                         {children}

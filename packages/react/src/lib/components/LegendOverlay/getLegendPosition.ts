@@ -37,7 +37,7 @@ export function getLegendPosition(position: ICompassPosition = "E") {
     const transform = [transformX, transformY].filter(Boolean).join(" ") || null;
 
     return {
-        position: "absolute",
+        position: "absolute" as const,
         left,
         right,
         transform,

@@ -18,11 +18,13 @@ export interface IBarsProps extends Omit<IPlotsProps, "ys" | "x"> {
      */
     y: string;
     /**
-     * Should the column plots be stacked based on the x-value?
+     * Should the bar plots be stacked based on the y-value?
+     * @default false
      */
     stacked?: boolean;
     /**
-     * Should the column plots be grouped based on the x-value?
+     * Should the bar plots be grouped based on the y-value?
+     * @default false
      */
     grouped?: boolean;
 }

@@ -17,6 +17,7 @@ export interface IMarkersBaseProps {
     /**
      * Should only the nearest markers be shown? Typically required when you only want to
      * show the nearest point on a Line/Area chart
+     * @default true
      */
     onlyNearest?: boolean;
 }

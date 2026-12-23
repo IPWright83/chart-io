@@ -23,7 +23,7 @@ export interface IVirtualCanvasProps {
     /**
      * The plots that are children of the virtual canvas
      */
-    children: JSX.Element;
+    children: React.ReactNode;
 }
 
 /**

@@ -7,6 +7,7 @@ import { IWordCloudBaseProps, WordCloudBase } from "./WordCloudBase";
 export interface IWordCloudPlotProps extends Omit<IWordCloudBaseProps, "layer" | "canvas"> {
     /**
      * Should Canvas be used instead of SVG?
+     * @default false
      */
     useCanvas?: boolean;
 }

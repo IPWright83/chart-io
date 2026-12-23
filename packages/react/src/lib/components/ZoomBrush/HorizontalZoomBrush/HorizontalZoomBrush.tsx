@@ -12,7 +12,7 @@ export interface IHorizontalZoomBrushProps {
     /**
      * The child plots for the chart
      */
-    children?: JSX.Element | JSX.Element[];
+    children?: React.ReactNode;
 
     /**
      * The height that the brush should be

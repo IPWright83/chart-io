@@ -19,7 +19,7 @@ const withCanvas = <P extends object>(WrappedComponent: React.ComponentType<P>, 
      * @param  {...any}            props        The rest of the props
      * @return {ReactDOMComponent}              The wrapped layer
      */
-    return function withCanvas(props) {
+    return function withCanvas(props: Omit<P, "layer" | "canvas">) {
         const canvas = useRef(null);
         const [layer, setLayer] = useState({});
 
@@ -41,7 +41,8 @@ const withCanvas = <P extends object>(WrappedComponent: React.ComponentType<P>, 
                         style={styles.canvas}
                     ></canvas>
                 </foreignObject>
-                <WrappedComponent {...props} layer={layer} canvas={canvas.current} />
+                {/* https://stackoverflow.com/a/54583335/21061 */}
+                <WrappedComponent {...(props as P)} layer={layer} canvas={canvas.current} />
             </React.Fragment>
         );
     };

@@ -7,6 +7,7 @@ import { ITreemapBaseProps, TreemapBase } from "./TreemapBase";
 export interface ITreemapPlotProps extends Omit<ITreemapBaseProps, "layer" | "canvas"> {
     /**
      * Should Canvas be used instead of SVG?
+     * @default false
      */
     useCanvas?: boolean;
 }

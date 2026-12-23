@@ -7,6 +7,7 @@ import { IRadialAreaBaseProps, RadialAreaBase } from "./RadialAreaBase";
 export interface IRadialAreaProps extends Omit<IRadialAreaBaseProps, "layer" | "canvas" | "cx" | "cy"> {
     /**
      * Should Canvas be used instead of SVG?
+     * @default false
      */
     useCanvas?: boolean;
 }

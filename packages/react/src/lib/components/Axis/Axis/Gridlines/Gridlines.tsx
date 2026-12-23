@@ -31,7 +31,7 @@ export function Gridlines({ layer, position, scale, tickPadding = 3, ticks, tick
                 .tickPadding(tickPadding)
                 .tickValues(tickValues);
 
-            d3.select(layer.current)
+            d3.select(layer.current as SVGGElement)
                 .attr("class", `g-gridlines ${position}`)
                 .style("color", theme.gridlines.stroke?.toString())
                 .style("stroke-opacity", theme.gridlines.strokeOpacity)

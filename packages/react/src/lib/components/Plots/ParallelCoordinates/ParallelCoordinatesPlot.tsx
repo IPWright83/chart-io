@@ -7,6 +7,7 @@ import { IParallelCoordinatesPlotBaseProps, ParallelCoordinatesPlotBase } from "
 export interface IParallelCoordinatesPlotProps extends Omit<IParallelCoordinatesPlotBaseProps, "layer" | "canvas"> {
     /**
      * Should Canvas be used instead of SVG?
+     * @default false
      */
     useCanvas?: boolean;
 }

@@ -13,7 +13,7 @@ describe("Legend", () => {
 
     it("should render correctly", async () => {
         const positionStyle = {
-            position: "absolute",
+            position: "absolute" as const,
             left: 10,
             right: 20,
             top: 30,

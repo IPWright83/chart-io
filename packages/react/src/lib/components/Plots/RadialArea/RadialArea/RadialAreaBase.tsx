@@ -71,6 +71,7 @@ export interface IRadialAreaBaseProps {
     canvas?: HTMLCanvasElement;
     /**
      * An internal setting, to prefer using a brush scale. You should not need to use it directly
+     * @default "plot"
      */
     scaleMode?: IScaleMode;
 }

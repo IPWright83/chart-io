@@ -18,8 +18,9 @@ export interface ITooltipOverlayProps {
     /**
      * Should only the nearest tooltip items be shown? Typically required when you only want to
      * show the nearest point on a Line/Area chart. Set to false to show all fields for the datum.
+     * @default true
      */
-    onlyNearest: boolean;
+    onlyNearest?: boolean;
     /**
      * A set of custom formatters for the Tooltip
      */

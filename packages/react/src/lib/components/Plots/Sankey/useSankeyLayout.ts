@@ -118,7 +118,7 @@ export function useSankeyLayout({
         const keyFor = (node: ISankeyNode) => node.id;
         const linkKeyFor = (link: ISankeyLink) => `${(link.source as ISankeyNode).id}>${(link.target as ISankeyNode).id}`;
 
-        const linkGenerator = d3.sankeyLinkHorizontal<ISankeyNodeDatum, ISankeyLinkDatum>();
+        const linkGenerator: (link: ISankeyLink) => string | null = d3.sankeyLinkHorizontal<ISankeyNodeDatum, ISankeyLinkDatum>();
 
         // A node with no outgoing links is the last one in its flow, so its label sits to the left
         // of it (reading into the node) rather than to the right (reading out of it), like every

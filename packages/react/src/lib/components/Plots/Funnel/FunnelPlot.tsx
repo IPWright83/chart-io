@@ -7,6 +7,7 @@ import { FunnelBase, IFunnelBaseProps } from "./FunnelBase";
 export interface IFunnelPlotProps extends Omit<IFunnelBaseProps, "layer" | "canvas"> {
     /**
      * Should Canvas be used instead of SVG?
+     * @default false
      */
     useCanvas?: boolean;
 }

@@ -17,12 +17,13 @@ export interface IScatterBaseProps extends IEventPlotProps {
     z?: string;
     /**
      * The fixed radius to use for points. This is ignored if z is provided
+     * @default 5
      */
     radius?: number;
     /**
      * This is an internally used function to allow the scatter plot to render to a virtual canvas
      */
-    renderVirtualCanvas?: (update: d3.Transition<Element, unknown, any, unknown>) => void;
+    renderVirtualCanvas?: (update: d3.Transition<Element, unknown, d3.BaseType, unknown>) => void;
 }
 
 /**

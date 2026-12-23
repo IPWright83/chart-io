@@ -20,9 +20,9 @@ import { getParentKey } from "./getParentKey";
 
 export interface IStackedBarBaseProps extends Omit<IEventPlotProps, "ys" | "x"> {
     /**
-     * This is an internally used function to allow the scatter plot to render to a virtual canvas
+     * This is an internally used function to allow the plot to render to a virtual canvas
      */
-    renderVirtualCanvas?: (update: d3.Transition<Element, unknown, any, unknown>) => void;
+    renderVirtualCanvas?: (update: d3.Transition<Element, unknown, d3.BaseType, unknown>) => void;
     /**
      * The set of x fields to use to access the data for each plot
      */

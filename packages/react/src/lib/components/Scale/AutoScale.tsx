@@ -23,6 +23,7 @@ export interface IAutoScaleProps {
     scaleType?: IScaleType;
     /**
      * Whether this scale is an aggregate (of multiple y values)
+     * @default false
      */
     aggregate?: boolean;
     /**

@@ -6,6 +6,7 @@ import { withCanvas, withSVG, withXYPlot } from "../../../../hoc";
 export interface IAreaProps extends Omit<IAreaBaseProps, "layer" | "canvas"> {
     /**
      * Should this plot use an HTML Canvas instead of SVG?
+     * @default false
      */
     useCanvas?: boolean;
 }

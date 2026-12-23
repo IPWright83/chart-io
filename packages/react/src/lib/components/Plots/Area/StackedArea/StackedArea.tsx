@@ -9,6 +9,7 @@ import { withCanvas, withSVG, withXYPlot } from "../../../../hoc";
 export interface IStackedAreaProps extends Omit<IStackedAreaBaseProps, "interactive" | "layer"> {
     /**
      * Should Canvas be used instead of SVG?
+     * @default false
      */
     useCanvas?: boolean;
 }

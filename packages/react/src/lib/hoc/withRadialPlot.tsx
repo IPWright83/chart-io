@@ -16,7 +16,7 @@ const withRadialPlot = <P extends object>(WrappedComponent: React.ComponentType<
      * @param  {...any}    props        The rest of the props
      * @return {ReactDOMComponent}      The wrapped layer
      */
-    return function withRadialPlot(props) {
+    return function withRadialPlot(props: P & { layer?: React.MutableRefObject<Element> }) {
         const cx = useSelector((s: IState) => chartSelectors.dimensions.plot.cx(s));
         const cy = useSelector((s: IState) => chartSelectors.dimensions.plot.cy(s));
         const maxRadius = useSelector((s: IState) => chartSelectors.dimensions.plot.maxRadius(s));

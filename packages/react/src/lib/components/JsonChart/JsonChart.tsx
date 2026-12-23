@@ -12,6 +12,9 @@ import { XYChart } from "../XYChart";
 import type { ISeriesConfig } from "./ISeriesConfig";
 
 export interface IJsonChartProps {
+    /**
+     * The serializable config for the chart, its series & its axes
+     */
     config: {
         /**
          * The config options for the main chart component

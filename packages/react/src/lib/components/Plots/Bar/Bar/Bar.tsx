@@ -7,6 +7,7 @@ import { BarBase, IBarBaseProps } from "./BarBase";
 export interface IBarProps extends Omit<IBarBaseProps, "layer" | "canvas"> {
     /**
      * Should Canvas be used instead of SVG?
+     * @default false
      */
     useCanvas?: boolean;
 }

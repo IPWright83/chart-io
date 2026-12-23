@@ -10,6 +10,7 @@ import { StackedArea } from "./StackedArea";
 export interface IAreasProps extends IPlotsProps {
     /**
      * Should the area plots be stacked based on the x-value?
+     * @default false
      */
     stacked?: boolean;
 }

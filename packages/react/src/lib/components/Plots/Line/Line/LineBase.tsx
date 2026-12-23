@@ -92,4 +92,6 @@ export function LineBase({
     // If possible respond to global mouse events for tooltips etc
     useDatumFocus({ layer, x, y, interactive, xScale, yScale, data: sortedData, color: seriesColor });
     useTooltip({ layer, x, y, interactive, xScale, yScale, data: sortedData, color: seriesColor });
+
+    return null;
 }

@@ -10,6 +10,7 @@ import { GroupedBarBase, IGroupedBarBaseProps } from "./GroupedBarBase";
 export interface IGroupedBarProps extends Omit<IGroupedBarBaseProps, "interactive" | "layer"> {
     /**
      * Should Canvas be used instead of SVG?
+     * @default false
      */
     useCanvas?: boolean;
 }

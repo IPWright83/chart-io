@@ -10,6 +10,7 @@ import { GroupedColumnBase, IGroupedColumnBaseProps } from "./GroupedColumnBase"
 export interface IGroupedColumnProps extends Omit<IGroupedColumnBaseProps, "interactive" | "layer"> {
     /**
      * Should Canvas be used instead of SVG?
+     * @default false
      */
     useCanvas?: boolean;
 }
