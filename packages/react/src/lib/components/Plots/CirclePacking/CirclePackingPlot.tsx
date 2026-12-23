@@ -4,7 +4,7 @@ import type { IColor, IData, IHierarchyNode, IOnClick, IOnMouseOut, IOnMouseOver
 import React from "react";
 import { useSelector } from "react-redux";
 
-import { useDatumContextMenu, useLegendItems } from "../../../hooks";
+import { useChartProps, useDatumContextMenu, useLegendItems } from "../../../hooks";
 import { withCanvas, withSVG } from "../../../hoc";
 
 import { ILabelsPlotProps, LabelsPlot } from "../LabelsPlot";
@@ -97,26 +97,27 @@ export interface ICirclePackingPlotProps {
  * Computes the pack layout once (see `useCirclePackingLayout`) and renders the node circles and
  * labels via the generic `<NodesPlot>`/`<LabelsPlot>` components, each with its own Canvas/SVG layer -
  * the same way `<DendrogramPlot>` renders its links/nodes/labels
- * @param  props       The set of React properties
+ * @param  plotProps   The set of React properties
  * @return             The CirclePackingPlot component
  */
-export function CirclePackingPlot({
-    useCanvas = false,
-    categories,
-    value,
-    renderVirtualCanvas,
-    padding = 3,
-    sort = false,
-    colors,
-    buildHierarchy,
-    labels = true,
-    showInLegend = true,
-    interactive = true,
-    zoomable = false,
-    onMouseOver,
-    onMouseOut,
-    onClick,
-}: ICirclePackingPlotProps) {
+export function CirclePackingPlot(plotProps: ICirclePackingPlotProps) {
+    const {
+        useCanvas = false,
+        categories,
+        value,
+        renderVirtualCanvas,
+        padding = 3,
+        sort = false,
+        colors,
+        buildHierarchy,
+        labels = true,
+        showInLegend = true,
+        interactive = true,
+        zoomable = false,
+        onMouseOver,
+        onMouseOut,
+        onClick,
+    } = useChartProps(plotProps);
     const theme = useSelector((s: IState) => chartSelectors.theme(s));
 
     const { allNodes, labelledNodes, px, py, colorFor, keyFor, ancestry, breadcrumb, focusedNode, zoomPath, zoomTo, legendKeys, legendColors } =

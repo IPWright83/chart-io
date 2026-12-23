@@ -1,6 +1,7 @@
 import React from "react";
 
 import { AreaBase, IAreaBaseProps } from "./AreaBase";
+import { useChartProps } from "../../../../hooks";
 import { withCanvas, withSVG, withXYPlot } from "../../../../hoc";
 
 export interface IAreaProps extends Omit<IAreaBaseProps, "layer" | "canvas"> {
@@ -15,11 +16,12 @@ const WrappedSVGArea = withSVG<IAreaProps>(withXYPlot(AreaBase), "plot area");
 
 /**
  * Represents a Area plot
- * @param  useCanvas   Should Canvas be used instead of SVG?
- * @param  props       The set of React properties
+ * @param  plotProps   The set of React properties
  * @return             The Area plot component
  */
-export function Area({ useCanvas = false, ...props }: IAreaProps) {
+export function Area(plotProps: IAreaProps) {
+    const { useCanvas = false, ...props } = useChartProps(plotProps);
+
     if (useCanvas) {
         return <WrappedCanvasArea {...props} />;
     }

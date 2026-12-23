@@ -6,7 +6,5 @@ import { childrenToArray } from "../../utils";
  * @return The plots that support a brush
  */
 export function getBrushPlots(children: any) {
-    return childrenToArray(children)
-        .filter((c) => c) // filters out nulls that can appear in the React component tree
-        .filter((c) => c.type.isPlot);
+    return childrenToArray(children).filter((c) => c.type?.isPlot);
 }

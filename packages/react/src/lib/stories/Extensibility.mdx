@@ -6,6 +6,38 @@ import { Meta } from "@storybook/blocks";
 
 One of the key features of all the visualizations provided is the ability to extend them. There are a number of design decisions made, so that you as the developer can tweak and customize your charts easily.
 
+## Grouping Plots into your own components
+
+The props that you set on a chart (`useCanvas`, `animationDuration`, `onMouseOver`, `onMouseOut` & `onClick`) apply to every plot inside of it. This includes plots that are within a React Fragment, or one of your own components:
+
+```javascript
+const Sales = ({ showForecast }) => (
+  <>
+    <Column x="month" y="sales" />
+    {showForecast && <Line x="month" y="forecast" />}
+  </>
+);
+
+<XYChart data={data} useCanvas={true}>
+  <XAxis fields="month" scaleType="band" />
+  <YAxis fields={["sales", "forecast"]} />
+  <Sales showForecast={true} />
+</XYChart>
+```
+
+If a plot within your own component sets one of these props itself, then the plot's value is used instead of the chart's.
+
+If you're creating a custom plot (e.g. using the `withSVG` & `withCanvas` higher order components) then the `useChartProps` hook will fill in any of these props that your plot wasn't given:
+
+```javascript
+const CustomPlot = (plotProps) => {
+  const { useCanvas = false, ...props } = useChartProps(plotProps);
+  return useCanvas ? <CanvasCustomPlot {...props} /> : <SVGCustomPlot {...props} />;
+};
+```
+
+> **Note:** A chart's `zoomBrush` is only able to find plots that are direct children of the chart, or within a Fragment. Plots within your own components won't be shown in the brush.
+
 ## Extending the Redux Store
 
 Each individual chart has it's own unique [Redux](https://redux.js.org/) store. This store is used to contain all the transient state for the visualization but is also the best way to hook into the interaction mechanisms.

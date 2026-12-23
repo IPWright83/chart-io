@@ -1,5 +1,6 @@
 import React from "react";
 
+import { useChartProps } from "../../../../hooks";
 import { withCanvas, withSVG, withXYPlot } from "../../../../hoc";
 
 import { IScatterBaseProps, ScatterBase } from "./ScatterBase";
@@ -16,11 +17,12 @@ const SVGScatter = withSVG(withXYPlot<IScatterProps>(ScatterBase), "plot scatter
 
 /**
  * Represents a Scatter plot
- * @param  useCanvas   Should Canvas be used instead of SVG?
- * @param  props       The set of React props
+ * @param  plotProps   The set of React props
  * @return             The Scatter plot component
  */
-export function Scatter({ useCanvas = false, ...props }: IScatterProps) {
+export function Scatter(plotProps: IScatterProps) {
+    const { useCanvas = false, ...props } = useChartProps(plotProps);
+
     if (useCanvas) {
         return <CanvasScatter {...props} />;
     }

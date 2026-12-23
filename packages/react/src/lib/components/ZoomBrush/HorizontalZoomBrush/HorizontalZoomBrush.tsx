@@ -5,8 +5,11 @@ import { IMargin } from "@chart-io/core";
 import React, { useEffect, useRef } from "react";
 import { useDispatch, useSelector } from "react-redux";
 
+import { ChartContext } from "../../../hooks";
 import { childrenToArray } from "../../../utils";
 import { DEFAULT_BRUSH_MARGIN } from "../constants";
+
+const EMPTY_CONTEXT = {};
 
 export interface IHorizontalZoomBrushProps {
     /**
@@ -122,7 +125,8 @@ export function HorizontalZoomBrush({
     return (
         <>
             <g ref={brush} transform={`translate(${margin.left}, ${bottom + margin.top + plotMargin.bottom})`}>
-                {plotClones}
+                {/* The miniature plots shouldn't inherit the chart's Canvas or event handlers */}
+                <ChartContext.Provider value={EMPTY_CONTEXT}>{plotClones}</ChartContext.Provider>
             </g>
         </>
     );

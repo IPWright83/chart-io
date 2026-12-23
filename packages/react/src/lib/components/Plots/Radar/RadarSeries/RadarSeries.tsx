@@ -1,5 +1,6 @@
 import React from "react";
 
+import { useChartProps } from "../../../../hooks";
 import { withCanvas, withRadialPlot, withSVG } from "../../../../hoc";
 
 import { IRadarSeriesBaseProps, RadarSeriesBase } from "./RadarSeriesBase";
@@ -17,11 +18,12 @@ const SVGRadarSeries = withSVG(withRadialPlot<IRadarSeriesProps>(RadarSeriesBase
 
 /**
  * Represents a single series of a Radar plot
- * @param  useCanvas   Should Canvas be used instead of SVG?
- * @param  props       The set of React properties
+ * @param  plotProps   The set of React properties
  * @return             The RadarSeries plot component
  */
-export function RadarSeries({ useCanvas = false, ...props }: IRadarSeriesProps) {
+export function RadarSeries(plotProps: IRadarSeriesProps) {
+    const { useCanvas = false, ...props } = useChartProps(plotProps);
+
     if (useCanvas) {
         return <CanvasRadarSeries {...props} />;
     }

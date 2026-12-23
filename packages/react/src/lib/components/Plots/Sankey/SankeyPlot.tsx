@@ -4,7 +4,7 @@ import type { IColor, IData, IOnClick, IOnMouseOut, IOnMouseOver, ISankeyGraphDa
 import React from "react";
 import { useSelector } from "react-redux";
 
-import { useLegendItems } from "../../../hooks";
+import { useChartProps, useLegendItems } from "../../../hooks";
 import { withCanvas, withSVG } from "../../../hoc";
 
 import { ILabelsPlotProps, LabelsPlot } from "../LabelsPlot";
@@ -96,24 +96,25 @@ export interface ISankeyPlotProps {
  * Computes the Sankey layout once (see `useSankeyLayout`) and renders the flows, node rectangles and
  * labels via the generic `<LinksPlot>`/`<RectsPlot>`/`<LabelsPlot>` components, each with its own
  * Canvas/SVG layer - the same way `<DendrogramPlot>` composes `<LinksPlot>`/`<NodesPlot>`/`<LabelsPlot>`
- * @param  props       The set of React properties
+ * @param  plotProps   The set of React properties
  * @return             The SankeyPlot component
  */
-export function SankeyPlot({
-    useCanvas = false,
-    categories,
-    value,
-    renderVirtualCanvas,
-    cornerRadius = 0,
-    colors,
-    buildSankeyGraph,
-    labels = true,
-    showInLegend = false,
-    interactive = true,
-    onMouseOver,
-    onMouseOut,
-    onClick,
-}: ISankeyPlotProps) {
+export function SankeyPlot(plotProps: ISankeyPlotProps) {
+    const {
+        useCanvas = false,
+        categories,
+        value,
+        renderVirtualCanvas,
+        cornerRadius = 0,
+        colors,
+        buildSankeyGraph,
+        labels = true,
+        showInLegend = false,
+        interactive = true,
+        onMouseOver,
+        onMouseOut,
+        onClick,
+    } = useChartProps(plotProps);
     const theme = useSelector((s: IState) => chartSelectors.theme(s));
 
     const { allNodes, allLinks, keyFor, linkKeyFor, colorFor, linkGenerator, labelX, labelY, labelAnchor, legendKeys, legendColors } =

@@ -1,5 +1,6 @@
 import React from "react";
 
+import { useChartProps } from "../../../../hooks";
 import { withCanvas, withSVG, withXYPlot } from "../../../../hoc";
 
 import { BarBase, IBarBaseProps } from "./BarBase";
@@ -16,11 +17,12 @@ const SVGBar = withSVG(withXYPlot<IBarProps>(BarBase), "plot bar");
 
 /**
  * Represents a Bar plot
- * @param  useCanvas   Should Canvas be used instead of SVG?
- * @param  props       The set of React properties
+ * @param  plotProps   The set of React properties
  * @return             The Bar plot component
  */
-export function Bar({ useCanvas = false, ...props }: IBarProps) {
+export function Bar(plotProps: IBarProps) {
+    const { useCanvas = false, ...props } = useChartProps(plotProps);
+
     if (useCanvas) {
         return <CanvasBar {...props} />;
     }
