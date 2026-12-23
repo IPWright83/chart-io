@@ -13,7 +13,8 @@
   "scripts": {
     "clean": "rm -rf .turbo && rm -rf node_modules && rm -rf dist && rm -rf coverage && rm -rf storybook-static",
     "chromatic": "chromatic --only-changed --exit-zero-on-changes --exit-once-uploaded auto-accept-changes=main",
-    "lint": "eslint src && pnpm lint:props",
+    "lint": "eslint src && pnpm lint:props && pnpm lint:llms",
+    "lint:llms": "node scripts/checkLlms.mjs",
     "lint:props": "node scripts/checkComponentProps.mjs",
     "dev": "vite build --watch",
     "types": "tsc --noEmit",

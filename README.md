@@ -30,6 +30,13 @@ Here is an example of a very basic Scatter chart
 </XYChart>
 ```
 
+## AI Assistants
+
+If you're using an AI assistant to write your charts, then point it at one of these so that it doesn't need to guess the props. They're generated from the code, so are always up to date with the documentation:
+
+-   [llms.txt](https://ipwright83.github.io/chart-io/llms.txt) - an index of the documentation
+-   [llms-full.txt](https://ipwright83.github.io/chart-io/llms-full.txt) - the full API reference in a single file, including the props of every component, an example for each type of chart, the theme and the error codes
+
 ## Run Locally
 
 Clone the project

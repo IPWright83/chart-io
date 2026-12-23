@@ -92,11 +92,10 @@ function getImplementationDefaults(program, checker) {
 }
 
 /**
- * Reads the props of every component that's publicly exported from the package, using the TypeScript
- * types and their JSDoc. This is used to keep the documentation of the props complete
- * @return     The set of components, sorted by name
+ * Loads the package using the TypeScript compiler, allowing the types to be inspected
+ * @return     The TypeScript program and its type checker
  */
-export function getComponentProps() {
+export function createTypeProgram() {
     const configPath = resolve(packageRoot, "tsconfig.json");
     const config = ts.parseJsonConfigFileContent(
         ts.readConfigFile(configPath, ts.sys.readFile).config,
@@ -105,7 +104,16 @@ export function getComponentProps() {
     );
 
     const program = ts.createProgram([entryPoint], { ...config.options, noEmit: true, composite: false });
-    const checker = program.getTypeChecker();
+    return { program, checker: program.getTypeChecker() };
+}
+
+/**
+ * Reads the props of every component that's publicly exported from the package, using the TypeScript
+ * types and their JSDoc. This is used to keep the documentation of the props complete
+ * @param  typeProgram     The TypeScript program and its type checker
+ * @return                 The set of components, sorted by name
+ */
+export function getComponentProps({ program, checker } = createTypeProgram()) {
     const implementationDefaults = getImplementationDefaults(program, checker);
     const moduleSymbol = checker.getSymbolAtLocation(program.getSourceFile(entryPoint));
 
