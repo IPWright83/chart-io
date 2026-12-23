@@ -37,6 +37,11 @@ const config: StorybookConfig = {
 
   docs: {},
 
+  viteFinal: async (config) => {
+    const { viteLlmsPlugin } = await import("../scripts/llms/viteLlmsPlugin.mjs");
+    return { ...config, plugins: [...(config.plugins ?? []), viteLlmsPlugin()] };
+  },
+
   typescript: {
     reactDocgen: "react-docgen-typescript"
   }
