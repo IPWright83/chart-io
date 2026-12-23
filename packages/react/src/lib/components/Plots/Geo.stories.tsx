@@ -8,10 +8,11 @@ import {
     bird_migration_dataset,
     city_energy_mix,
     continent_centroids,
-    continent_population,
     continent_regions,
+    country_population,
     major_cities,
 } from "../../../data/world_map_dataset";
+import { world_countries_topology } from "../../../data/world_countries_topology";
 import { trade_flows_dataset } from "../../../data/trade_flows_dataset";
 import { argTypes } from "../../../storybook/argTypes";
 import { createSVGTest } from "../../testUtils";
@@ -58,6 +59,7 @@ const GeoTemplate = (args) => (
     <Geo
         data={args.data}
         features={args.features}
+        object={args.object}
         plotMargin={{
             left: args.leftMargin,
             right: args.rightMargin,
@@ -94,9 +96,10 @@ export const Basic = {
     render: GeoTemplate,
     args: {
         ...DEFAULT_ARGS,
-        data: continent_population,
-        features: continent_regions,
-        children: <Choropleth regionKey="continent" value="population" />,
+        data: country_population,
+        features: world_countries_topology,
+        object: "countries",
+        children: <Choropleth regionKey="id" value="population" />,
     },
     play: createSVGTest("path.choropleth-region", { clientX: 150, clientY: 200 }),
 };
@@ -185,9 +188,8 @@ export const Paths = {
 };
 
 // A single dataset shared by both layers: the city rows carry `lat`/`lon` for <GeoPoints>, and the
-// continent rows (deliberately listed last, so they win Choropleth's region lookup for any continent
-// that also has a city) carry the `population` <Choropleth> colors regions by
-const composedData = [...major_cities, ...continent_population];
+// country rows carry the `population` <Choropleth> colors regions by
+const composedData = [...major_cities, ...country_population];
 
 export const Composed = {
     name: "Composing Multiple Layers",
@@ -195,10 +197,11 @@ export const Composed = {
     args: {
         ...DEFAULT_ARGS,
         data: composedData,
-        features: continent_regions,
+        features: world_countries_topology,
+        object: "countries",
         children: (
             <React.Fragment>
-                <Choropleth regionKey="continent" value="population" />
+                <Choropleth regionKey="id" value="population" />
                 <GeoPoints lat="lat" lon="lon" color="#ffffff" radius={4} interactive={false} />
             </React.Fragment>
         ),

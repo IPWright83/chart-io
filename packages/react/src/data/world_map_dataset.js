@@ -1,7 +1,11 @@
-// Illustrative, deliberately low-resolution "world map" used by the <Geo> family of stories -
-// simplified bounding-box regions rather than real coastlines, so the Storybook/Chromatic build has
-// no external basemap dependency. GeoJSON requires an exterior ring to be wound clockwise when
-// plotted with longitude as x and latitude as y (north up) - see each ring below
+// Illustrative data for the <Geo> family of stories. `continent_regions` below is a deliberately
+// low-resolution "world map" - simplified bounding-box regions rather than real coastlines - used
+// only to fit the projection's extent for the GeoPoints/GeoPie/GeoArcs/GeoPaths stories, which don't
+// render it themselves. The Choropleth stories render visible regions, so they use
+// `world_countries_topology` (./world_countries_topology) instead - real country coastlines, trimmed
+// from world-atlas so the Storybook/Chromatic build still has no external basemap dependency. GeoJSON
+// requires an exterior ring to be wound clockwise when plotted with longitude as x and latitude as y
+// (north up) - see each ring below
 
 const continent_regions = {
     type: "FeatureCollection",
@@ -121,6 +125,32 @@ const continent_population = [
     { continent: "Oceania", population: 45 },
 ];
 
+// Approximate 2023 population, in millions, for the handful of countries in
+// `world_countries_topology` (./world_countries_topology) - `id` matches each feature's `id` there
+// (an ISO 3166-1 numeric country code, as a string, per world-atlas's convention)
+const country_population = [
+    { id: "840", name: "United States of America", population: 334 },
+    { id: "124", name: "Canada", population: 39 },
+    { id: "484", name: "Mexico", population: 128 },
+    { id: "076", name: "Brazil", population: 216 },
+    { id: "032", name: "Argentina", population: 46 },
+    { id: "152", name: "Chile", population: 19 },
+    { id: "250", name: "France", population: 65 },
+    { id: "276", name: "Germany", population: 84 },
+    { id: "724", name: "Spain", population: 47 },
+    { id: "826", name: "United Kingdom", population: 67 },
+    { id: "818", name: "Egypt", population: 112 },
+    { id: "566", name: "Nigeria", population: 223 },
+    { id: "710", name: "South Africa", population: 60 },
+    { id: "012", name: "Algeria", population: 45 },
+    { id: "156", name: "China", population: 1412 },
+    { id: "356", name: "India", population: 1428 },
+    { id: "392", name: "Japan", population: 124 },
+    { id: "360", name: "Indonesia", population: 277 },
+    { id: "036", name: "Australia", population: 26 },
+    { id: "554", name: "New Zealand", population: 5.2 },
+];
+
 const major_cities = [
     { city: "New York", continent: "North America", lat: 40.7, lon: -74.0, population: 8.3 },
     { city: "Mexico City", continent: "North America", lat: 19.4, lon: -99.1, population: 9.2 },
@@ -186,4 +216,12 @@ const bird_migration_dataset = [
     { bird: "Curlew 7", day: 24, lat: 0, lon: -10 },
 ];
 
-export { continent_regions, continent_population, major_cities, city_energy_mix, continent_centroids, bird_migration_dataset };
+export {
+    continent_regions,
+    continent_population,
+    country_population,
+    major_cities,
+    city_energy_mix,
+    continent_centroids,
+    bird_migration_dataset,
+};
