@@ -11,10 +11,12 @@ import { StackedColumn } from "./StackedColumn";
 export interface IColumnsProps extends IPlotsProps {
     /**
      * Should the column plots be stacked based on the x-value?
+     * @default false
      */
     stacked?: boolean;
     /**
      * Should the column plots be grouped based on the x-value?
+     * @default false
      */
     grouped?: boolean;
 }

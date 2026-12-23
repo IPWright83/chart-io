@@ -7,6 +7,7 @@ import { DonutBase, IDonutBaseProps } from "./DonutBase";
 export interface IDonutProps extends Omit<IDonutBaseProps, "layer" | "canvas" | "cx" | "cy" | "maxRadius"> {
     /**
      * Should Canvas be used instead of SVG?
+     * @default false
      */
     useCanvas?: boolean;
 }

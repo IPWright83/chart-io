@@ -1,4 +1,5 @@
 import { chartSelectors, IState } from "@chart-io/core";
+import type { IScaleType } from "@chart-io/core";
 
 import React, { useMemo } from "react";
 import { useSelector } from "react-redux";
@@ -6,7 +7,13 @@ import { useSelector } from "react-redux";
 import { AutoScale, IAutoScaleProps } from "./AutoScale";
 import { useArray } from "../../hooks";
 
-export type IAngleScaleProps = Omit<IAutoScaleProps, "range">;
+export interface IAngleScaleProps extends Omit<IAutoScaleProps, "range" | "scaleType"> {
+    /**
+     * The type of d3 scale to use - https://github.com/d3/d3-scale
+     * @default "point"
+     */
+    scaleType?: IScaleType;
+}
 
 // Continuous scales (e.g. a date or number field) have no discrete categories to space out - the
 // domain should map onto the full circle, unlike a point/band scale (see below)

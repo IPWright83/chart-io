@@ -22,22 +22,25 @@ export interface IPlotProps {
     y: string;
 
     /**
-     * Should we supress clipping for this plot.
+     * Should we suppress clipping for this plot?
+     * @default false
      */
     noClip?: boolean;
 
     /**
-     * The color to use for the points
+     * The color to use for the plot. Defaults to the first of the theme's series colors
      */
     color?: IColor;
 
     /**
      * Should the plot be interactive and be able to trigger markers & tooltips?
+     * @default true
      */
     interactive?: boolean;
 
     /**
      * Should this series feature in the Legend?
+     * @default true
      */
     showInLegend?: boolean;
 
@@ -49,6 +52,7 @@ export interface IPlotProps {
     /**
      * An internal setting, to prefer using a brush scale. This is set automatically
      * on cloned plots by the <Brush /> components. You should not need to use it directly
+     * @default "plot"
      */
     scaleMode?: IScaleMode;
 }

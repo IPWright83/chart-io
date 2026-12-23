@@ -9,6 +9,7 @@ import { getShape } from "../../../Shapes";
 export interface ILegendItemProps extends ILegendItem {
     /**
      * A custom formatter for the Legend item
+     * @default (name) => name
      */
     format?: ILegendFormatter;
 }

@@ -9,16 +9,18 @@ export interface IZoomBrushProps {
     /**
      * The child components for the chart
      */
-    children?: JSX.Element | JSX.Element[];
+    children?: React.ReactNode;
     /**
      * The number of pixels the brush should take. This is the height
      * for a horizontal brush or the width for a vertical brush.
+     * @default 60
      */
     size?: number;
 
     /**
      * The type of brush to use. Either an "inline" brush which sits beside the
      * chart or an "overlay" brush which sits on top of the chart
+     * @default "inline"
      */
     type?: "inline" | "overlay";
 

@@ -17,7 +17,8 @@ export interface ILegendOverlayProps {
      */
     position?: ICompassPosition;
     /**
-     * A set of custom formatters for the Legend
+     * A set of custom formatters for the Legend, keyed by the name of the item
+     * @default {}
      */
     formatters?: Record<string, ILegendFormatter>;
 }
@@ -109,7 +110,7 @@ export function LegendOverlay({ position = "E", formatters = {} }: ILegendOverla
     // let it grow to fit rather than clipping it against the (deliberately small) theme default
     const defaultMaxHeight = sizeLegend || colorLegend ? height - 4 * LEGEND_MARGIN : theme.legend.defaultMaxHeight;
 
-    const positionStyle = dragPosition
+    const positionStyle: React.CSSProperties = dragPosition
         ? {
               position: "absolute" as const,
               left: dragPosition.left,

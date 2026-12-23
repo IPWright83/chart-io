@@ -1,3 +1,4 @@
+import type { ICompassPosition } from "@chart-io/core";
 import React, { forwardRef } from "react";
 
 import { IChartRef } from "../../Chart";
@@ -7,7 +8,7 @@ import { HeatmapAxes } from "./HeatmapAxes";
 import { HeatmapPlot, IHeatmapPlotProps } from "./HeatmapPlot";
 
 export interface IHeatmapProps
-    extends Omit<IXYChartProps, "children">,
+    extends Omit<IXYChartProps, "children" | "legendPosition">,
         Omit<IHeatmapPlotProps, "useCanvas" | "onMouseOver" | "onMouseOut" | "onClick"> {
     /**
      * Lets the user switch between the full grid, a row-stacked-bar-chart and a
@@ -17,6 +18,12 @@ export interface IHeatmapProps
      * @default false
      */
     pivotable?: boolean;
+    /**
+     * The compass position the Legend docks at initially, before the user drags it elsewhere - see
+     * `<LegendOverlay>`
+     * @default "SE"
+     */
+    legendPosition?: ICompassPosition;
 }
 
 /**

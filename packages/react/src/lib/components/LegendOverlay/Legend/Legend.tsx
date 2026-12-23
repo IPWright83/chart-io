@@ -10,10 +10,9 @@ import { SizeLegend } from "./SizeLegend";
 
 export interface ILegendProps {
     /**
-     * A style object controling the position of the toolip
-     * @type {Object}
+     * A style object controlling the position of the legend
      */
-    positionStyle?: Record<string, any>;
+    positionStyle?: React.CSSProperties;
     /**
      * An array of legend items to display
      * @type {Array<LegendItem>}
@@ -30,14 +29,17 @@ export interface ILegendProps {
     colorLegend?: IColorLegendData | null;
     /**
      * True if the legend should be displayed in a horizontal appearance
+     * @default false
      */
     horizontal?: boolean;
     /**
-     * A set of custom formatters for the Legend
+     * A set of custom formatters for the Legend, keyed by the name of the item
+     * @default {}
      */
     formatters?: Record<string, ILegendFormatter>;
     /**
      * True while the Legend is being dragged to a new docked position
+     * @default false
      */
     dragging?: boolean;
     /**

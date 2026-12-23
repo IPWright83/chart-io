@@ -36,7 +36,7 @@ export interface IWithStoreProps {
  * @param  WrappedComponent     The component to render
  * @return                      The wrapped component
  */
-const withStore = <P extends object>(WrappedComponent: React.ComponentType<P>) => {
+const withStore = <P extends object, R = unknown>(WrappedComponent: React.ComponentType<P>) => {
     /**
      * Wraps a component within a Redux store provider
      * @param  {...any}    props        All the props
@@ -61,7 +61,10 @@ const withStore = <P extends object>(WrappedComponent: React.ComponentType<P>) =
         );
     }
 
-    return forwardRef(withStore);
+    // The cast ensures that the props & ref of the wrapped component are part of the type
+    return forwardRef(withStore) as unknown as React.ForwardRefExoticComponent<
+        P & IWithStoreProps & React.RefAttributes<R>
+    >;
 };
 
 export { withStore };

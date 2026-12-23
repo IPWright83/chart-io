@@ -18,13 +18,14 @@ const withSVG = <P extends object>(WrappedComponent: React.ComponentType<P>, cla
      * @param  {...any}            props        The rest of the props
      * @return {ReactDOMComponent}              The wrapped layer
      */
-    return function withSVG(props) {
+    return function withSVG(props: Omit<P, "layer">) {
         const layer = useRef(null);
 
         return (
             <g ref={layer} className={`g-${className}`}>
                 <React.StrictMode>
-                    <WrappedComponent {...props} layer={layer} />
+                    {/* https://stackoverflow.com/a/54583335/21061 */}
+                    <WrappedComponent {...(props as P)} layer={layer} />
                 </React.StrictMode>
             </g>
         );

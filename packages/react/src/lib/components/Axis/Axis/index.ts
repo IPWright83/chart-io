@@ -7,6 +7,10 @@ import { Title } from "./Title";
 import { getD3Axis } from "./getD3Axis";
 import { getTransform } from "./getTransform";
 
+/**
+ * Represents an Axis, drawn along any side of the chart. Unlike `<XAxis>` & `<YAxis>` this doesn't
+ * create a scale, so one must already exist for the `fields`
+ */
 const Axis = withSVG(AxisBase, "axis");
 
 // @ts-expect-error: Extending the interface on purpose

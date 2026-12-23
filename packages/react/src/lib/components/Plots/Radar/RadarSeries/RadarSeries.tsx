@@ -8,6 +8,7 @@ export interface IRadarSeriesProps
     extends Omit<IRadarSeriesBaseProps, "layer" | "canvas" | "cx" | "cy" | "maxRadius"> {
     /**
      * Should Canvas be used instead of SVG?
+     * @default false
      */
     useCanvas?: boolean;
 }

@@ -5,6 +5,33 @@ import { chartSelectors, IState, logDebug } from "@chart-io/core";
 import React, { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 
+interface IWithXYPlotProps {
+    /**
+     * The layer to be rendered upon, provided by the `withSVG` or `withCanvas` higher order components
+     */
+    layer?: React.MutableRefObject<Element>;
+    /**
+     * The key of the field used for the x position
+     */
+    x?: string;
+    /**
+     * The key of the field used for the y position
+     */
+    y?: string;
+    /**
+     * The keys of the fields used for the x position, when there's more than one
+     */
+    xs?: string[];
+    /**
+     * The keys of the fields used for the y position, when there's more than one
+     */
+    ys?: string[];
+    /**
+     * Should we suppress clipping for this plot?
+     */
+    noClip?: boolean;
+}
+
 /**
  * Wraps a plot and handles some of the basics such as missing layers or scales
  * @param  WrappedComponent     The D3 layer to render
@@ -13,10 +40,11 @@ import { useSelector } from "react-redux";
 const withXYPlot = <P extends object>(WrappedComponent: React.ComponentType<P>) => {
     /**
      * Wraps a component and handles some of the potentially missing parts
-     * @param  {...any}    options.props        The rest of the props
+     * @param  {...any}    plotProps            All the props
      * @return {ReactDOMComponent}              The wrapped layer
      */
-    return function withXYPlot({ x, y, xs, ys, noClip, ...props }) {
+    return function withXYPlot(plotProps: P) {
+        const { x, y, xs, ys, noClip, ...props } = plotProps as IWithXYPlotProps;
         const xScale = useSelector((s: IState) => chartSelectors.scales.getScale(s, x || xs?.[0], "plot"));
         const yScale = useSelector((s: IState) => chartSelectors.scales.getScale(s, y || ys?.[0], "plot"));
         const plotClipPath = useSelector((s: IState) => chartSelectors.plotClipPath(s));

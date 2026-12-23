@@ -10,6 +10,7 @@ import { IStackedBarBaseProps, StackedBarBase } from "./StackedBarBase";
 export interface IStackedBarProps extends Omit<IStackedBarBaseProps, "interactive" | "layer"> {
     /**
      * Should Canvas be used instead of SVG?
+     * @default false
      */
     useCanvas?: boolean;
 }

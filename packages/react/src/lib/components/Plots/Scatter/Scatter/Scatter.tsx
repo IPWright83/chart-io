@@ -7,6 +7,7 @@ import { IScatterBaseProps, ScatterBase } from "./ScatterBase";
 export interface IScatterProps extends Omit<IScatterBaseProps, "layer" | "canvas"> {
     /**
      * Should Canvas be used instead of SVG?
+     * @default false
      */
     useCanvas?: boolean;
 }

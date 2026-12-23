@@ -18,7 +18,7 @@ describe("Polygon", () => {
     it("should render nothing if given no points", () => {
         const { asFragment } = render(
             <svg>
-                <Polygon />
+                <Polygon points={undefined} />
             </svg>,
         );
 

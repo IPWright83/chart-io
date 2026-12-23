@@ -85,14 +85,23 @@ export interface ITreemapBaseProps {
     /**
      * This is an internally used function to allow the plot to render to a virtual canvas
      */
-    renderVirtualCanvas?: (update: d3.Transition<Element, unknown, any, unknown>) => void;
+    renderVirtualCanvas?: (update: d3.Transition<Element, unknown, d3.BaseType, unknown>) => void;
     /**
      * Should a click on a cell zoom in and refocus on its immediate parent group?
      * @default false
      */
     zoomable?: boolean;
+    /**
+     * A function that will be triggered whenever the mouse moves over an element for the first time
+     */
     onMouseOver?: IOnMouseOver;
+    /**
+     * A function that will be triggered whenever the mouse moves out an element
+     */
     onMouseOut?: IOnMouseOut;
+    /**
+     * A function that will be triggered whenever the mouse clicks on an element
+     */
     onClick?: IOnClick;
 }
 

@@ -78,7 +78,6 @@ const TooltipOverlayTemplate = (args) => {
     <Provider store={store}>
       <svg width="400px">
         <TooltipOverlay
-          borderColor={args.borderColor}
           tooltipComponent={args.tooltipComponent}
           tooltipItemComponent={args.tooltipItemComponent}
         />

@@ -6,27 +6,28 @@ import { useSelector } from "react-redux";
 
 export interface IHorizontalBandProps {
     /**
-     * The start y position of the rect given in the scale co-ordinates
+     * The start y position of the rect given in the scale co-ordinates. Defaults to the start of the scale
      */
-    yStart: IValue;
+    yStart?: IValue;
     /**
-     * The end y position of the rect given in the scale co-ordinates
+     * The end y position of the rect given in the scale co-ordinates. Defaults to the end of the scale
      */
-    yStop: IValue;
+    yStop?: IValue;
     /**
      * The key to use to determine which scale to use
      */
     y: string;
     /**
-     * The opactity to use for the Polygon
+     * The opacity to use for the band
+     * @default 0.5
      */
     opacity?: number;
     /**
-     * The fill color of the Polygon
+     * The fill color of the band
      */
     fill?: IColor;
     /**
-     * The stroke color of the Polygon
+     * The stroke color of the band
      */
     stroke?: IColor;
 }

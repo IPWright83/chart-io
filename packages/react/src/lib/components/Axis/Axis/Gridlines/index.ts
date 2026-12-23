@@ -6,6 +6,9 @@ import { getTickSize } from "./getTickSize";
 
 export type IGridlinesProps = Omit<IGridlinesBaseProps, "layer">;
 
+/**
+ * Renders gridlines across the plot area for each of the ticks on an axis
+ */
 export const Gridlines = withSVG<IGridlinesProps>(GridlinesBase, "gridlines");
 
 // @ts-expect-error: Extending the interface on purpose

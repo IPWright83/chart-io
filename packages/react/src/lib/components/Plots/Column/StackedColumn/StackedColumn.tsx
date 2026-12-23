@@ -10,6 +10,7 @@ import { IStackedColumnBaseProps, StackedColumnBase } from "./StackedColumnBase"
 export interface IStackedColumnProps extends Omit<IStackedColumnBaseProps, "interactive" | "layer"> {
     /**
      * Should Canvas be used instead of SVG?
+     * @default false
      */
     useCanvas?: boolean;
 }

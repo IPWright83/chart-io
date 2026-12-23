@@ -4,10 +4,16 @@ import { AutoScale, IAutoScaleProps } from "./AutoScale";
 
 import { useArray } from "../../hooks";
 
-export type IZScaleProps = IAutoScaleProps;
+export interface IZScaleProps extends Omit<IAutoScaleProps, "range"> {
+    /**
+     * The range of pixel sizes that the scale maps values onto
+     * @default [5, 25]
+     */
+    range?: number[];
+}
 
 /**
- * Represents an XScale
+ * Represents a ZScale
  * @param  props   Props for the scale
  * @return         A scale component
  */

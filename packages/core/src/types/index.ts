@@ -28,6 +28,7 @@ export * from "./IScaleType";
 export * from "./IShape";
 export * from "./ISizeLegend";
 export * from "./ITheme";
+export * from "./ITicks";
 export * from "./ITitleProps";
 export * from "./ITooltipFormatter";
 export * from "./ITooltipItem";

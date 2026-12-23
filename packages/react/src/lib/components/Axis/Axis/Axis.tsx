@@ -1,5 +1,5 @@
 import { chartSelectors, d3, IState, logAndThrowError } from "@chart-io/core";
-import type { IPosition } from "@chart-io/core";
+import type { IPosition, ITicks, ITickValues } from "@chart-io/core";
 
 import React, { useEffect, useRef } from "react";
 import { useSelector } from "react-redux";
@@ -21,19 +21,23 @@ export interface IAxisProps {
      */
     fields: string | Array<string>;
     /**
-     * https://github.com/d3/d3-axis#axis_tickSizeInner
+     * The length, in pixels, of each tick line. See https://github.com/d3/d3-axis#axis_tickSizeInner
+     * @default 6
      */
     tickSizeInner?: number;
     /**
-     * https://github.com/d3/d3-axis#axis_tickSizeOuter
+     * The length, in pixels, of the square ends of the axis. See https://github.com/d3/d3-axis#axis_tickSizeOuter
+     * @default 6
      */
     tickSizeOuter?: number;
     /**
-     * https://github.com/d3/d3-axis#axis_tickPadding
+     * The padding, in pixels, between a tick and its label. See https://github.com/d3/d3-axis#axis_tickPadding
+     * @default 3
      */
     tickPadding?: number;
     /**
      * Should gridlines be drawn?
+     * @default true
      */
     showGridlines?: boolean;
     /**
@@ -41,17 +45,20 @@ export interface IAxisProps {
      */
     title?: string;
     /**
-     * https://github.com/d3/d3-axis#axis_tickFormat
+     * A function to format each tick's label. The value is typed as `any` because it depends upon the
+     * data, e.g. a Date for a time scale. See https://github.com/d3/d3-axis#axis_tickFormat
      */
     tickFormat?: (domainValue: any, index: number) => string;
     /**
+     * The approximate number of ticks, or the interval between them for a time scale. See
      * https://github.com/d3/d3-axis#axis_ticks
      */
-    ticks?: any[];
+    ticks?: ITicks;
     /**
+     * The explicit values to use for the ticks, instead of them being generated automatically. See
      * https://github.com/d3/d3-axis#axis_tickValues
      */
-    tickValues?: string[] | number[] | Date[];
+    tickValues?: ITickValues;
 }
 
 /**

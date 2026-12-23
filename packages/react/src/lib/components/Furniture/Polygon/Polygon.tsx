@@ -7,7 +7,8 @@ export interface IPolygonProps {
      */
     points: string;
     /**
-     * The opactity to use for the Polygon
+     * The opacity to use for the Polygon
+     * @default 0.5
      */
     opacity?: number;
     /**

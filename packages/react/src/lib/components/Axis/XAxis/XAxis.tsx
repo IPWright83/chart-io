@@ -1,4 +1,4 @@
-import type { IPosition, IScaleType, IValue } from "@chart-io/core";
+import type { IScaleType, IValue, IVerticalPosition } from "@chart-io/core";
 import React from "react";
 
 import { Axis, IAxisProps } from "../Axis";
@@ -7,18 +7,20 @@ import { XScale } from "../../Scale";
 export interface IXAxisProps extends Omit<IAxisProps, "position"> {
     /**
      * The position of the axis [bottom, top]
+     * @default "bottom"
      */
-    position?: Omit<IPosition, "left" | "right">;
+    position?: IVerticalPosition;
     /**
-     * (Optional) An override of the domain to use with the d3 scale
+     * (Optional) An override of the domain to use with the d3 scale. Calculated from the data by default
      */
     domain?: IValue[];
     /**
-     * (Optional) An override of the type of d3 scale touse
+     * (Optional) An override of the type of d3 scale to use. Based on the type of the data by default
      */
     scaleType?: IScaleType;
     /**
      * Whether the underlying scale should aggregate the fields (e.g. for stacked charts)
+     * @default false
      */
     aggregate?: boolean;
 }

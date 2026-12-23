@@ -21,7 +21,7 @@ export interface IChartBaseProps {
     /**
      * The child components for the chart
      */
-    children?: JSX.Element | JSX.Element[];
+    children?: React.ReactNode;
     /**
      * The time in milliseconds to spend animating data transitions
      * @default 250
@@ -96,6 +96,12 @@ export interface IChartRef {
     exportBase64: () => Promise<string>;
 }
 
+/**
+ * The base implementation of a chart, without the Redux store it relies upon. Prefer using `<Chart>`,
+ * unless you're providing the store yourself
+ * @param  props       The set of React properties
+ * @return             The Chart component
+ */
 export const Chart = forwardRef<IChartRef, IChartBaseProps>((props, ref) => {
     const {
         children,
@@ -168,7 +174,7 @@ export const Chart = forwardRef<IChartRef, IChartBaseProps>((props, ref) => {
     const themeOrCustom = getTheme(theme);
 
     return (
-        <div ref={ref} style={{ display: "inline-block" }}>
+        <div style={{ display: "inline-block" }}>
             <svg
                 className="chart-svg"
                 width={width}

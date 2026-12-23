@@ -14,11 +14,12 @@ export interface IVerticalLineProps {
      */
     x: string;
     /**
-     * The opactity to use for the Polygon
+     * The opacity to use for the line
+     * @default 1
      */
     opacity?: number;
     /**
-     * The stroke color of the Polygon
+     * The stroke color of the line
      */
     stroke?: IColor;
 }
