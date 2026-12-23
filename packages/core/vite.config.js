@@ -1,3 +1,4 @@
+import { copyFileSync } from "node:fs";
 import path from "node:path";
 import { defineConfig } from "vite";
 import dts from "vite-plugin-dts";
@@ -9,6 +10,16 @@ export default defineConfig({
       entryRoot: "src",
       outDir: "dist",
     }),
+    {
+      // Publish the JSON Schema as a file too, so that it can be used by editors & other tools
+      name: "copy-chart-spec-schema",
+      writeBundle() {
+        copyFileSync(
+          path.resolve(__dirname, "src/spec/chartSpec.schema.json"),
+          path.resolve(__dirname, "dist/chart-spec.schema.json"),
+        );
+      },
+    },
   ],
   build: {
     sourcemap: true,

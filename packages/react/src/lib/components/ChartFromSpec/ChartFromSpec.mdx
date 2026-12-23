@@ -1,0 +1,142 @@
+import { Canvas, Meta } from "@storybook/blocks";
+import * as ChartFromSpecStories from "./ChartFromSpec.stories";
+
+<Meta title="Components/ChartFromSpec" />
+
+# ChartFromSpec Component
+
+The `<ChartFromSpec>` component renders a chart that's described by plain data, known as a spec, instead of JSX. As a spec
+can be stored as JSON, this is useful for charts that are saved to a database, or created by a backend, an editor or an AI model.
+
+It's a thin layer over the same components you'd use with JSX, so the chart will be identical. Only charts with an X & Y axis
+are currently supported.
+
+## Try it out
+
+Edit the JSON to update the chart. If there's a problem with the spec, you'll see the errors instead:
+
+<Canvas of={ChartFromSpecStories.Editor} />
+
+## Creating a spec
+
+```tsx
+import type { IChartSpec } from "@chart-io/core";
+import { ChartFromSpec } from "@chart-io/react";
+
+const spec: IChartSpec = {
+    version: 1,
+    type: "xy",
+    data: [
+        { month: "Jan", sales: 120, costs: 80 },
+        { month: "Feb", sales: 180, costs: 95 },
+    ],
+    axes: [
+        { position: "left", fields: ["sales", "costs"] },
+        { position: "bottom", fields: ["month"], scaleType: "band" },
+    ],
+    plots: [{ type: "columns", x: "month", ys: ["sales", "costs"], grouped: true }],
+    theme: { base: "light", background: "#fafafa" },
+};
+
+<ChartFromSpec spec={spec} />;
+```
+
+If your spec is created while rendering, then use `useMemo` so that it's not validated again every time.
+
+### Chart
+
+| Property            | Type                          | Default      | Note                                                                            |
+| ------------------- | ----------------------------- | ------------ | ------------------------------------------------------------------------------- |
+| **`type`\***        | `"xy"`                        |              | The type of chart                                                               |
+| **`data`\***        | `object[]`                    |              | An object for each row, where the values are a string, number or null           |
+| **`axes`\***        | `object[]`                    |              | The axes, see below                                                             |
+| **`plots`\***       | `object[]`                    |              | The plots, see below. Later ones are drawn on top                               |
+| `version`           | `1`                           | `1`          | The version of the spec, so that any charts you've saved will continue to work  |
+| `theme`             | `"light"`, `"dark"`, `object` | `"light"`    | Either the name of a theme, or changes to make to the one provided as `base`    |
+| `width`             | `number`                      | `500`        | The width in pixels                                                             |
+| `height`            | `number`                      | `500`        | The height in pixels                                                            |
+| `plotMargin`        | `object`                      | `30` for all | The space around the plots for the axes (`left`, `right`, `top` & `bottom`)     |
+| `animationDuration` | `number`                      | `250`        | How long it takes to animate any changes in milliseconds                        |
+| `useCanvas`         | `boolean`                     | `false`      | Should the plots use an HTML Canvas instead of SVG?                             |
+| `legendPosition`    | `string`                      | `"E"`        | Where the legend is placed, as a compass direction (e.g. `"NE"`)                |
+
+### Axes
+
+Every field that's used by a plot needs to be in the `fields` of an axis. These use the same names as the props for
+an [Axis](?path=/docs/components-axis--docs), except for `format`:
+
+| Property           | Type                                        | Note                                                                            |
+| ------------------ | ------------------------------------------- | ------------------------------------------------------------------------------- |
+| **`position`\***   | `"left"`, `"right"`, `"top"` or `"bottom"`  | The side of the chart to draw the axis on                                       |
+| **`fields`\***     | `string[]`                                  | The fields that share this axis                                                 |
+| `scaleType`        | `string`                                    | The type of scale, use `"band"` for columns & bars and `"time"` for dates       |
+| `format`           | `string`                                    | How to format the ticks, see below                                              |
+| `domain`           | `array`                                     | Overrides the values that the axis covers                                       |
+| `aggregate`        | `boolean`                                   | Adds the fields together, which is needed for stacked plots                     |
+| `title`            | `string`                                    | A title for the axis                                                            |
+| `showGridlines`    | `boolean`                                   | Should gridlines be drawn?                                                      |
+| `ticks`            | `number`                                    | The approximate number of ticks                                                 |
+| `tickValues`       | `array`                                     | The exact values to show a tick for                                             |
+| `tickSizeInner`    | `number`                                    | The length of the ticks                                                         |
+| `tickSizeOuter`    | `number`                                    | The length of the ticks at the ends of the axis                                 |
+| `tickPadding`      | `number`                                    | The gap between a tick and its label                                            |
+
+As JSON can't contain a function, `format` is the name of one:
+
+| Format       | Example       |
+| ------------ | ------------- |
+| `"number"`   | `1,234.5`     |
+| `"compact"`  | `1.23k`       |
+| `"percent"`  | `25%`         |
+| `"currency"` | `$1,234.50`   |
+| `"date"`     | `31 Jan 2024` |
+| `"month"`    | `Jan 2024`    |
+| `"year"`     | `2024`        |
+| `"time"`     | `13:45`       |
+
+### Plots
+
+| Type                                       | Fields                    | Other Settings                                              |
+| ------------------------------------------ | ------------------------- | ----------------------------------------------------------- |
+| `"line"`, `"column"`, `"bar"`              | `x`, `y`                  | `color`, `showInLegend`, `interactive`                      |
+| `"area"`                                   | `x`, `y` and optional `y2`| `color`, `showInLegend`, `interactive`                      |
+| `"scatter"`                                | `x`, `y`                  | `radius`, `color`, `showInLegend`, `interactive`            |
+| `"lines"`                                  | `x`, `ys`                 | `colors`, `interactive`                                     |
+| `"areas"`                                  | `x`, `ys`                 | `stacked`, `colors`, `interactive`                          |
+| `"scatters"`                               | `x`, `ys`                 | `radius`, `colors`, `interactive`                           |
+| `"columns"`                                | `x`, `ys`                 | Either `stacked` or `grouped`, `colors`, `interactive`      |
+| `"bars"`                                   | `xs`, `y`                 | Either `stacked` or `grouped`, `colors`, `interactive`      |
+
+<Canvas of={ChartFromSpecStories.Mixed} />
+
+### Dates
+
+JSON doesn't support dates, so use an ISO 8601 string such as `"2024-01-31"` or `"2024-01-31T13:45:00Z"`. They're converted to
+dates when the axis has a `scaleType` of `"time"`.
+
+## Validation
+
+A spec is validated before it's rendered. If there are any problems then nothing is rendered, and they're logged to the console
+as an [E011](?path=/docs/errors-warnings-errors-e011--docs) error with the path of each one:
+
+```
+plots[0].ys[1]: field "cost" not found in data
+```
+
+Use `onError` to handle these yourself, or call `validateChartSpec` to check a spec without rendering it:
+
+```tsx
+import { validateChartSpec } from "@chart-io/core";
+
+const errors = validateChartSpec(spec); // [{ path: "plots[0].ys[1]", message: 'field "cost" not found in data' }]
+```
+
+There's also a [JSON Schema](https://json-schema.org/) for other tools to use, which is published as
+`@chart-io/core/dist/chart-spec.schema.json` or available in code as `chartSpecSchema`. This covers the structure of the spec, but
+not whether the fields are in your data. You can use it to get autocomplete within an editor by adding a `$schema` property to
+your JSON.
+
+## Limitations
+
+Anything which needs a function, such as `onClick` or a custom `tickFormat`, isn't supported. Tooltips and the legend use the same
+defaults as an `<XYChart>`, but other interactions such as zooming can't be configured yet. Use JSX if you need any of these.
