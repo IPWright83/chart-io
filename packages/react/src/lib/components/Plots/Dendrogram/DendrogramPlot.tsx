@@ -4,7 +4,7 @@ import type { IColor, IData, IHierarchyNode, IOnClick, IOnMouseOut, IOnMouseOver
 import React from "react";
 import { useSelector } from "react-redux";
 
-import { useLegendItems } from "../../../hooks";
+import { useChartProps, useLegendItems } from "../../../hooks";
 import { withCanvas, withSVG } from "../../../hoc";
 
 import { ILabelsPlotProps, LabelsPlot } from "../LabelsPlot";
@@ -104,26 +104,27 @@ export interface IDendrogramPlotProps {
  * Computes the tree layout once (see `useDendrogramLayout`) and renders the links, node circles and
  * labels via the generic `<LinksPlot>`/`<NodesPlot>`/`<LabelsPlot>` components, each with its own
  * Canvas/SVG layer - the same way a multi-series `<Scatter>` gets one layer per series
- * @param  props       The set of React properties
+ * @param  plotProps   The set of React properties
  * @return             The DendrogramPlot component
  */
-export function DendrogramPlot({
-    useCanvas = false,
-    categories,
-    value,
-    renderVirtualCanvas,
-    nodeRadius = 4,
-    sort = false,
-    colors,
-    buildHierarchy,
-    labels = true,
-    showInLegend = false,
-    interactive = true,
-    zoomable = false,
-    onMouseOver,
-    onMouseOut,
-    onClick,
-}: IDendrogramPlotProps) {
+export function DendrogramPlot(plotProps: IDendrogramPlotProps) {
+    const {
+        useCanvas = false,
+        categories,
+        value,
+        renderVirtualCanvas,
+        nodeRadius = 4,
+        sort = false,
+        colors,
+        buildHierarchy,
+        labels = true,
+        showInLegend = false,
+        interactive = true,
+        zoomable = false,
+        onMouseOver,
+        onMouseOut,
+        onClick,
+    } = useChartProps(plotProps);
     const theme = useSelector((s: IState) => chartSelectors.theme(s));
 
     const {

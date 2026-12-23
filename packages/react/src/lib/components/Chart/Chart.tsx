@@ -1,9 +1,10 @@
 import { chartActions, exportImage } from "@chart-io/core";
 import type { IData, ILabeller, IMargin, IOnClick, IOnMouseOut, IOnMouseOver, ITheme } from "@chart-io/core";
 
-import React, { forwardRef, useEffect, useImperativeHandle, useRef } from "react";
+import React, { forwardRef, useEffect, useImperativeHandle, useMemo, useRef } from "react";
 import { useStore } from "react-redux";
 
+import { ChartContext } from "../../hooks";
 import { VirtualCanvas } from "../VirtualCanvas";
 
 import { exportAsImage } from "./exportAsImage";
@@ -154,8 +155,15 @@ export const Chart = forwardRef<IChartRef, IChartBaseProps>((props, ref) => {
         }
     }, [store.dispatch, labeller]);
 
-    // We need to extend the child components to provide the common props. We do this by
-    // cloning them and piping the common props down
+    // Plots read any common props that they're missing from the context, which allows them
+    // to be nested inside of any other component
+    const context = useMemo(
+        () => ({ useCanvas, animationDuration, onMouseOver, onMouseOut, onClick }),
+        [useCanvas, animationDuration, onMouseOver, onMouseOut, onClick],
+    );
+
+    // We also extend the child components to provide the common props, by cloning them and piping
+    // the common props down. This supports custom components which expect to be given them
     const childrenWithProps = getChildrenWithProps(
         children,
         useCanvas,
@@ -176,7 +184,9 @@ export const Chart = forwardRef<IChartRef, IChartBaseProps>((props, ref) => {
                 ref={svgNode}
                 style={{ backgroundColor: themeOrCustom.background?.toString() }}
             >
-                {useCanvas ? <VirtualCanvas>{childrenWithProps}</VirtualCanvas> : childrenWithProps}
+                <ChartContext.Provider value={context}>
+                    {useCanvas ? <VirtualCanvas>{childrenWithProps}</VirtualCanvas> : childrenWithProps}
+                </ChartContext.Provider>
             </svg>
         </div>
     );

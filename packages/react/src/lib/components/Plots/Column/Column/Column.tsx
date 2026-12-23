@@ -1,5 +1,6 @@
 import React from "react";
 
+import { useChartProps } from "../../../../hooks";
 import { withCanvas, withSVG, withXYPlot } from "../../../../hoc";
 
 import { ColumnBase, IColumnBaseProps } from "./ColumnBase";
@@ -16,11 +17,12 @@ const SVGColumn = withSVG(withXYPlot<IColumnProps>(ColumnBase), "plot column");
 
 /**
  * Represents a Column plot
- * @param  useCanvas   Should Canvas be used instead of SVG?
- * @param  props       The set of React properties
+ * @param  plotProps   The set of React properties
  * @return             The Column plot component
  */
-export function Column({ useCanvas = false, ...props }: IColumnProps) {
+export function Column(plotProps: IColumnProps) {
+    const { useCanvas = false, ...props } = useChartProps(plotProps);
+
     if (useCanvas) {
         return <CanvasColumn {...props} />;
     }

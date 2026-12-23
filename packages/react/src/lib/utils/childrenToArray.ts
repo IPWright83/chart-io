@@ -1,13 +1,23 @@
+import React from "react";
+
 /**
- * Ensures the React children are an array
- * @param {any} children    A single React component, or several sReact child components
- * @returns                 The children as an array
+ * Flattens the React children into a single array, looking inside of any nested arrays and React
+ * Fragments. Anything that wouldn't be rendered (e.g. null from a conditional) is left out
+ * @param {any} children    A single React component, or several React child components
+ * @returns                 The children as a flat array
  */
-export function childrenToArray(children: any) {
-    // Looks like a single child which is an object
-    if (children && children.props && children.type) {
-        return [children];
+export function childrenToArray(children: any): any[] {
+    if (children === null || children === undefined || typeof children === "boolean") {
+        return [];
     }
 
-    return children ?? [];
+    if (Array.isArray(children)) {
+        return children.flatMap(childrenToArray);
+    }
+
+    if (children.type === React.Fragment) {
+        return childrenToArray(children.props.children);
+    }
+
+    return [children];
 }

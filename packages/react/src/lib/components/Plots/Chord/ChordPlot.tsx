@@ -4,7 +4,7 @@ import type { IColor, IOnClick, IOnMouseOut, IOnMouseOver } from "@chart-io/core
 import React from "react";
 import { useSelector } from "react-redux";
 
-import { useLegendItems } from "../../../hooks";
+import { useChartProps, useLegendItems } from "../../../hooks";
 import { withCanvas, withSVG } from "../../../hoc";
 
 import { ILabelsPlotProps, LabelsPlot } from "../LabelsPlot";
@@ -99,27 +99,28 @@ export interface IChordPlotProps {
  * Computes the chord layout once (see `useChordLayout`) and renders the group arcs/ribbons and labels
  * via `<ChordShapesPlot>`/`<LabelsPlot>`, each with its own Canvas/SVG layer - the same way
  * `<DendrogramPlot>` renders its links/nodes/labels
- * @param  props       The set of React properties
+ * @param  plotProps   The set of React properties
  * @return             The ChordPlot component
  */
-export function ChordPlot({
-    useCanvas = false,
-    source,
-    target,
-    value,
-    renderVirtualCanvas,
-    thickness = 20,
-    padAngle = 0.03,
-    cornerRadius = 0,
-    sort = false,
-    colors,
-    labels = true,
-    showInLegend = false,
-    interactive = true,
-    onMouseOver,
-    onMouseOut,
-    onClick,
-}: IChordPlotProps) {
+export function ChordPlot(plotProps: IChordPlotProps) {
+    const {
+        useCanvas = false,
+        source,
+        target,
+        value,
+        renderVirtualCanvas,
+        thickness = 20,
+        padAngle = 0.03,
+        cornerRadius = 0,
+        sort = false,
+        colors,
+        labels = true,
+        showInLegend = false,
+        interactive = true,
+        onMouseOver,
+        onMouseOut,
+        onClick,
+    } = useChartProps(plotProps);
     const theme = useSelector((s: IState) => chartSelectors.theme(s));
 
     const {

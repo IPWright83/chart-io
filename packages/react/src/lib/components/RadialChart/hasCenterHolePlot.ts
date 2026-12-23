@@ -7,7 +7,5 @@ import { childrenToArray } from "../../utils";
  * @return                  True if a plot with a center hole is present
  */
 export function hasCenterHolePlot(children: any) {
-    return childrenToArray(children)
-        .filter((c) => c)
-        .some((c) => c.type.hasCenterHole);
+    return childrenToArray(children).some((c) => c.type?.hasCenterHole);
 }

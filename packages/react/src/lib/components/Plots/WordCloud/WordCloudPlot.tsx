@@ -1,5 +1,6 @@
 import React from "react";
 
+import { useChartProps } from "../../../hooks";
 import { withCanvas, withSVG } from "../../../hoc";
 
 import { IWordCloudBaseProps, WordCloudBase } from "./WordCloudBase";
@@ -18,11 +19,12 @@ const SVGWordCloudPlot = withSVG(WordCloudBase, "plot word-cloud");
  * Represents a WordCloud plot, sizing each word in the dataset's `category` field proportionally to
  * `value` and packing them into the available space without overlapping. Used internally by
  * `<WordCloud>` - use that unless you need to compose the plot into a chart of your own
- * @param  useCanvas   Should Canvas be used instead of SVG?
- * @param  props       The set of React properties
+ * @param  plotProps   The set of React properties
  * @return             The WordCloudPlot component
  */
-export function WordCloudPlot({ useCanvas = false, ...props }: IWordCloudPlotProps) {
+export function WordCloudPlot(plotProps: IWordCloudPlotProps) {
+    const { useCanvas = false, ...props } = useChartProps(plotProps);
+
     if (useCanvas) {
         return <CanvasWordCloudPlot {...props} />;
     }

@@ -5,7 +5,7 @@ import React, { useCallback, useRef } from "react";
 import { useSelector } from "react-redux";
 
 import { withCanvas, withSVG } from "../../../hoc";
-import { useColorLegend, useDatumContextMenu } from "../../../hooks";
+import { useChartProps, useColorLegend, useDatumContextMenu } from "../../../hooks";
 import { IRectsPlotProps, RectsPlot } from "../RectsPlot";
 import { useFocused } from "../useFocused";
 import { useTooltip } from "../useTooltip";
@@ -72,22 +72,23 @@ export interface IHeatmapPlotProps {
  * row/column pair, so toggling `pivot` (see `<Heatmap>`) doesn't recreate anything - each cell
  * transitions to its new position, animating the grid collapsing into a bar chart along either axis
  * and back again
- * @param  props       The set of React properties
+ * @param  plotProps   The set of React properties
  * @return             The HeatmapPlot component
  */
-export function HeatmapPlot({
-    useCanvas = false,
-    rows,
-    columns,
-    value,
-    colors,
-    cornerRadius = 0,
-    interactive = true,
-    renderVirtualCanvas,
-    onMouseOver,
-    onMouseOut,
-    onClick,
-}: IHeatmapPlotProps) {
+export function HeatmapPlot(plotProps: IHeatmapPlotProps) {
+    const {
+        useCanvas = false,
+        rows,
+        columns,
+        value,
+        colors,
+        cornerRadius = 0,
+        interactive = true,
+        renderVirtualCanvas,
+        onMouseOver,
+        onMouseOut,
+        onClick,
+    } = useChartProps(plotProps);
     const theme = useSelector((s: IState) => chartSelectors.theme(s));
 
     const { pivot, cells, keyFor, xFor, yFor, widthFor, heightFor, colorFor, palette, colorDomain } = useHeatmapLayout({

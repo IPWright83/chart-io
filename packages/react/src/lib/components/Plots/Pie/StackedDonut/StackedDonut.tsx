@@ -1,5 +1,6 @@
 import React from "react";
 
+import { useChartProps } from "../../../../hooks";
 import { withCanvas, withRadialPlot, withSVG } from "../../../../hoc";
 
 import { IStackedDonutBaseProps, StackedDonutBase } from "./StackedDonutBase";
@@ -17,11 +18,12 @@ const SVGStackedDonut = withSVG(withRadialPlot<IStackedDonutProps>(StackedDonutB
 
 /**
  * Represents a StackedDonut plot
- * @param  useCanvas   Should Canvas be used instead of SVG?
- * @param  props       The set of React properties
+ * @param  plotProps   The set of React properties
  * @return             The StackedDonut plot component
  */
-export function StackedDonut({ useCanvas = false, ...props }: IStackedDonutProps) {
+export function StackedDonut(plotProps: IStackedDonutProps) {
+    const { useCanvas = false, ...props } = useChartProps(plotProps);
+
     if (useCanvas) {
         return <CanvasStackedDonut {...props} />;
     }

@@ -1,5 +1,6 @@
 import React from "react";
 
+import { useChartProps } from "../../../hooks";
 import { withCanvas, withSVG } from "../../../hoc";
 
 import { IParallelCoordinatesPlotBaseProps, ParallelCoordinatesPlotBase } from "./ParallelCoordinatesPlotBase";
@@ -26,10 +27,12 @@ const SVGParallelCoordinatesPlot = withSVG<IParallelCoordinatesPlotBaseProps>(
  * plot. Used internally by `<ParallelCoordinates>` - use that unless you need to compose the plot into
  * a chart of your own. Picks a Canvas or SVG layer to render `ParallelCoordinatesPlotBase` onto - the
  * same wrapping convention as `<Line>`/`LineBase`
- * @param  props       The set of React properties
+ * @param  plotProps   The set of React properties
  * @return             The ParallelCoordinatesPlot component
  */
-export function ParallelCoordinatesPlot({ useCanvas = false, ...props }: IParallelCoordinatesPlotProps) {
+export function ParallelCoordinatesPlot(plotProps: IParallelCoordinatesPlotProps) {
+    const { useCanvas = false, ...props } = useChartProps(plotProps);
+
     if (useCanvas) {
         return <CanvasParallelCoordinatesPlot {...props} />;
     }

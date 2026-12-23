@@ -1,6 +1,7 @@
 import type { IPlotProps } from "@chart-io/core";
 import React from "react";
 
+import { useChartProps } from "../../../../hooks";
 import { withCanvas, withSVG, withXYPlot } from "../../../../hoc";
 import { LineBase } from "./LineBase";
 
@@ -16,10 +17,12 @@ const WrappedSVGLine = withSVG(withXYPlot<ILineProps>(LineBase), "plot line");
 
 /**
  * Represents a Line plot
- * @param  props       The set of React properties
+ * @param  plotProps   The set of React properties
  * @return             The Line plot component
  */
-export function Line({ useCanvas = false, ...props }: ILineProps) {
+export function Line(plotProps: ILineProps) {
+    const { useCanvas = false, ...props } = useChartProps(plotProps);
+
     if (useCanvas) {
         return <WrappedCanvasLine {...props} />;
     }
