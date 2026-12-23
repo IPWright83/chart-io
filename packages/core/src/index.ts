@@ -3,6 +3,7 @@ export * from "./constants";
 export * from "./contextMenu";
 export * from "./d3";
 export * as detection from "./detection";
+export * from "./spec";
 export * from "./store";
 export * from "./themes";
 export * from "./types";

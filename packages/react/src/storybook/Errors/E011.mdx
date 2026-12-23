@@ -1,0 +1,21 @@
+import { Meta } from "@storybook/blocks";
+
+<Meta title="Errors & Warnings/Errors/E011" />
+
+# E011 Invalid Chart Spec
+
+> `Invalid chart spec: ${path}: ${problem}`
+
+## Cause
+
+The `spec` provided to a `<ChartFromSpec>` has a problem, so the chart hasn't been rendered. All of the problems are listed
+along with the path to each one. For example `plots[0].ys[1]: field "cost" not found in data` is for the 2nd of the `ys` in
+the 1st plot.
+
+If a spec has the wrong structure, such as a setting that's missing or misspelt, then these problems are reported first. Once
+they've been fixed there may be some others, as the fields can't be checked until then.
+
+## Fix
+
+Correct the value at each of the paths. The [ChartFromSpec](?path=/docs/components-chartfromspec--docs) page lists all of the
+available settings, and has an editor that you can paste your spec into.

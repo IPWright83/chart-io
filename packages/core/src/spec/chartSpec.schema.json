@@ -1,0 +1,991 @@
+{
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "$ref": "#/definitions/IChartSpec",
+    "definitions": {
+        "IChartSpec": {
+            "$ref": "#/definitions/IXYChartSpec",
+            "description": "Describes a chart using only plain data, so that it can be stored or created as JSON"
+        },
+        "IXYChartSpec": {
+            "type": "object",
+            "properties": {
+                "$schema": {
+                    "type": "string",
+                    "description": "The URL of the JSON Schema, which allows editors to validate & autocomplete the spec"
+                },
+                "version": {
+                    "type": "number",
+                    "const": 1,
+                    "description": "The version of the spec that this was written for",
+                    "default": 1
+                },
+                "type": {
+                    "type": "string",
+                    "const": "xy"
+                },
+                "data": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "additionalProperties": {
+                            "type": [
+                                "string",
+                                "number",
+                                "null"
+                            ]
+                        }
+                    },
+                    "description": "The data for the chart, with an object for each row"
+                },
+                "axes": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/IAxisSpec"
+                    },
+                    "minItems": 1
+                },
+                "plots": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/IXYPlotSpec"
+                    },
+                    "description": "The plots to draw, with later ones on top"
+                },
+                "theme": {
+                    "anyOf": [
+                        {
+                            "type": "string",
+                            "const": "light"
+                        },
+                        {
+                            "type": "string",
+                            "const": "dark"
+                        },
+                        {
+                            "$ref": "#/definitions/IThemeSpec"
+                        }
+                    ],
+                    "description": "Either the name of a theme, or some changes to make to one",
+                    "default": "light"
+                },
+                "width": {
+                    "type": "number",
+                    "description": "The width in pixels",
+                    "minimum": 1,
+                    "default": 500
+                },
+                "height": {
+                    "type": "number",
+                    "description": "The height in pixels",
+                    "minimum": 1,
+                    "default": 500
+                },
+                "plotMargin": {
+                    "$ref": "#/definitions/IMargin",
+                    "description": "The space around the plots in pixels, which is used by the axes",
+                    "default": {
+                        "left": 30,
+                        "top": 30,
+                        "right": 30,
+                        "bottom": 30
+                    }
+                },
+                "animationDuration": {
+                    "type": "number",
+                    "description": "How long it takes to animate any changes in milliseconds",
+                    "minimum": 0,
+                    "default": 250
+                },
+                "useCanvas": {
+                    "type": "boolean",
+                    "description": "Should the plots use an HTML Canvas instead of SVG? This is faster for large datasets",
+                    "default": false
+                },
+                "legendPosition": {
+                    "$ref": "#/definitions/ICompassPosition",
+                    "description": "Where the legend is placed, as a compass direction",
+                    "default": "E"
+                }
+            },
+            "required": [
+                "type",
+                "data",
+                "axes",
+                "plots"
+            ],
+            "additionalProperties": false,
+            "description": "A chart with an X & Y axis, see `<XYChart>`"
+        },
+        "IAxisSpec": {
+            "type": "object",
+            "properties": {
+                "position": {
+                    "$ref": "#/definitions/IPosition",
+                    "description": "The side of the chart to draw the axis on"
+                },
+                "fields": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/ISpecField"
+                    },
+                    "description": "The fields that share this axis. This has to include all of the fields which the plots use",
+                    "minItems": 1
+                },
+                "scaleType": {
+                    "$ref": "#/definitions/IScaleType",
+                    "description": "The type of scale to use, which is based on the data by default. Use `\"band\"` for the categories of a column or bar, and `\"time\"` for dates"
+                },
+                "domain": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/ISpecValue"
+                    },
+                    "description": "Overrides the values that the axis covers, which is based on the data by default",
+                    "minItems": 2
+                },
+                "aggregate": {
+                    "type": "boolean",
+                    "description": "Should the values of the fields be added together? This is needed for stacked plots",
+                    "default": false
+                },
+                "title": {
+                    "type": "string",
+                    "description": "A title for the axis"
+                },
+                "format": {
+                    "$ref": "#/definitions/ISpecFormat",
+                    "description": "How to format the label of each tick"
+                },
+                "showGridlines": {
+                    "type": "boolean",
+                    "description": "Should gridlines be drawn?",
+                    "default": true
+                },
+                "ticks": {
+                    "type": "number",
+                    "description": "The approximate number of ticks",
+                    "minimum": 0
+                },
+                "tickValues": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/ISpecValue"
+                    },
+                    "description": "The exact values to show a tick for, instead of using `ticks`"
+                },
+                "tickSizeInner": {
+                    "type": "number",
+                    "description": "The length of the ticks in pixels",
+                    "default": 6
+                },
+                "tickSizeOuter": {
+                    "type": "number",
+                    "description": "The length of the ticks at either end of the axis in pixels",
+                    "default": 6
+                },
+                "tickPadding": {
+                    "type": "number",
+                    "description": "The gap between a tick and its label in pixels",
+                    "default": 3
+                }
+            },
+            "required": [
+                "position",
+                "fields"
+            ],
+            "additionalProperties": false,
+            "description": "An axis, which also creates the scale for its fields"
+        },
+        "IPosition": {
+            "anyOf": [
+                {
+                    "$ref": "#/definitions/IHorizontalPosition"
+                },
+                {
+                    "$ref": "#/definitions/IVerticalPosition"
+                }
+            ],
+            "description": "Used for defining positions of items"
+        },
+        "IHorizontalPosition": {
+            "type": "string",
+            "enum": [
+                "left",
+                "right"
+            ],
+            "description": "Used for defining horizontal positions"
+        },
+        "IVerticalPosition": {
+            "type": "string",
+            "enum": [
+                "top",
+                "bottom"
+            ],
+            "description": "Used for defining vertical positions"
+        },
+        "ISpecField": {
+            "type": "string",
+            "description": "The name of a field in the data"
+        },
+        "IScaleType": {
+            "type": "string",
+            "enum": [
+                "linear",
+                "time",
+                "power",
+                "log",
+                "band",
+                "point"
+            ],
+            "description": "Represents the different types of supported scales"
+        },
+        "ISpecValue": {
+            "type": [
+                "string",
+                "number"
+            ],
+            "description": "A single value. Dates should be provided as an ISO 8601 string (e.g. `\"2024-01-31\"`)"
+        },
+        "ISpecFormat": {
+            "type": "string",
+            "enum": [
+                "number",
+                "compact",
+                "percent",
+                "currency",
+                "date",
+                "month",
+                "year",
+                "time"
+            ],
+            "description": "The names of the available formats, as a function can't be included in JSON:\n- `number` - 1,234.5\n- `compact` - 1.2k\n- `percent` - 0.25 becomes 25%\n- `currency` - $1,234.50\n- `date` - 31 Jan 2024\n- `month` - Jan 2024\n- `year` - 2024\n- `time` - 13:45"
+        },
+        "IXYPlotSpec": {
+            "anyOf": [
+                {
+                    "$ref": "#/definitions/ILineSpec"
+                },
+                {
+                    "$ref": "#/definitions/ILinesSpec"
+                },
+                {
+                    "$ref": "#/definitions/IAreaSpec"
+                },
+                {
+                    "$ref": "#/definitions/IAreasSpec"
+                },
+                {
+                    "$ref": "#/definitions/IScatterSpec"
+                },
+                {
+                    "$ref": "#/definitions/IScattersSpec"
+                },
+                {
+                    "$ref": "#/definitions/IColumnSpec"
+                },
+                {
+                    "$ref": "#/definitions/IColumnsSpec"
+                },
+                {
+                    "$ref": "#/definitions/IBarSpec"
+                },
+                {
+                    "$ref": "#/definitions/IBarsSpec"
+                }
+            ]
+        },
+        "ILineSpec": {
+            "type": "object",
+            "properties": {
+                "interactive": {
+                    "type": "boolean",
+                    "description": "Should the plot respond to the mouse with markers & tooltips?",
+                    "default": true
+                },
+                "x": {
+                    "$ref": "#/definitions/ISpecField",
+                    "description": "The field for the x position"
+                },
+                "y": {
+                    "$ref": "#/definitions/ISpecField",
+                    "description": "The field for the y position"
+                },
+                "color": {
+                    "$ref": "#/definitions/ISpecColor",
+                    "description": "The color of the plot, which comes from the theme by default"
+                },
+                "showInLegend": {
+                    "type": "boolean",
+                    "description": "Should the plot be included in the legend?",
+                    "default": true
+                },
+                "type": {
+                    "type": "string",
+                    "const": "line"
+                }
+            },
+            "required": [
+                "type",
+                "x",
+                "y"
+            ],
+            "additionalProperties": false,
+            "description": "A single line, see `<Line>`"
+        },
+        "ISpecColor": {
+            "type": "string",
+            "description": "A color in any format supported by CSS, e.g. `\"steelblue\"` or `\"#4682b4\"`",
+            "format": "color"
+        },
+        "ILinesSpec": {
+            "type": "object",
+            "properties": {
+                "interactive": {
+                    "type": "boolean",
+                    "description": "Should the plot respond to the mouse with markers & tooltips?",
+                    "default": true
+                },
+                "x": {
+                    "$ref": "#/definitions/ISpecField",
+                    "description": "The field for the x position"
+                },
+                "ys": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/ISpecField"
+                    },
+                    "description": "The fields for the y position, with one for each series",
+                    "minItems": 1
+                },
+                "colors": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/ISpecColor"
+                    },
+                    "description": "The color of each series, which come from the theme by default",
+                    "minItems": 1
+                },
+                "type": {
+                    "type": "string",
+                    "const": "lines"
+                }
+            },
+            "required": [
+                "type",
+                "x",
+                "ys"
+            ],
+            "additionalProperties": false,
+            "description": "A line for each of the `ys`, see `<Lines>`"
+        },
+        "IAreaSpec": {
+            "type": "object",
+            "properties": {
+                "interactive": {
+                    "type": "boolean",
+                    "description": "Should the plot respond to the mouse with markers & tooltips?",
+                    "default": true
+                },
+                "x": {
+                    "$ref": "#/definitions/ISpecField",
+                    "description": "The field for the x position"
+                },
+                "y": {
+                    "$ref": "#/definitions/ISpecField",
+                    "description": "The field for the y position"
+                },
+                "color": {
+                    "$ref": "#/definitions/ISpecColor",
+                    "description": "The color of the plot, which comes from the theme by default"
+                },
+                "showInLegend": {
+                    "type": "boolean",
+                    "description": "Should the plot be included in the legend?",
+                    "default": true
+                },
+                "type": {
+                    "type": "string",
+                    "const": "area"
+                },
+                "y2": {
+                    "$ref": "#/definitions/ISpecField",
+                    "description": "The field for the bottom of the area, which is otherwise 0"
+                }
+            },
+            "required": [
+                "type",
+                "x",
+                "y"
+            ],
+            "additionalProperties": false,
+            "description": "A single area, see `<Area>`"
+        },
+        "IAreasSpec": {
+            "type": "object",
+            "properties": {
+                "interactive": {
+                    "type": "boolean",
+                    "description": "Should the plot respond to the mouse with markers & tooltips?",
+                    "default": true
+                },
+                "x": {
+                    "$ref": "#/definitions/ISpecField",
+                    "description": "The field for the x position"
+                },
+                "ys": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/ISpecField"
+                    },
+                    "description": "The fields for the y position, with one for each series",
+                    "minItems": 1
+                },
+                "colors": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/ISpecColor"
+                    },
+                    "description": "The color of each series, which come from the theme by default",
+                    "minItems": 1
+                },
+                "type": {
+                    "type": "string",
+                    "const": "areas"
+                },
+                "stacked": {
+                    "type": "boolean",
+                    "description": "Places the series on top of each other. The axis for the values also needs `aggregate`",
+                    "default": false
+                }
+            },
+            "required": [
+                "type",
+                "x",
+                "ys"
+            ],
+            "additionalProperties": false,
+            "description": "An area for each of the `ys`, see `<Areas>`"
+        },
+        "IScatterSpec": {
+            "type": "object",
+            "properties": {
+                "interactive": {
+                    "type": "boolean",
+                    "description": "Should the plot respond to the mouse with markers & tooltips?",
+                    "default": true
+                },
+                "x": {
+                    "$ref": "#/definitions/ISpecField",
+                    "description": "The field for the x position"
+                },
+                "y": {
+                    "$ref": "#/definitions/ISpecField",
+                    "description": "The field for the y position"
+                },
+                "color": {
+                    "$ref": "#/definitions/ISpecColor",
+                    "description": "The color of the plot, which comes from the theme by default"
+                },
+                "showInLegend": {
+                    "type": "boolean",
+                    "description": "Should the plot be included in the legend?",
+                    "default": true
+                },
+                "type": {
+                    "type": "string",
+                    "const": "scatter"
+                },
+                "radius": {
+                    "type": "number",
+                    "description": "The radius of each point in pixels",
+                    "minimum": 0
+                }
+            },
+            "required": [
+                "type",
+                "x",
+                "y"
+            ],
+            "additionalProperties": false,
+            "description": "A set of points, see `<Scatter>`"
+        },
+        "IScattersSpec": {
+            "type": "object",
+            "properties": {
+                "interactive": {
+                    "type": "boolean",
+                    "description": "Should the plot respond to the mouse with markers & tooltips?",
+                    "default": true
+                },
+                "x": {
+                    "$ref": "#/definitions/ISpecField",
+                    "description": "The field for the x position"
+                },
+                "ys": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/ISpecField"
+                    },
+                    "description": "The fields for the y position, with one for each series",
+                    "minItems": 1
+                },
+                "colors": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/ISpecColor"
+                    },
+                    "description": "The color of each series, which come from the theme by default",
+                    "minItems": 1
+                },
+                "type": {
+                    "type": "string",
+                    "const": "scatters"
+                },
+                "radius": {
+                    "type": "number",
+                    "description": "The radius of each point in pixels",
+                    "minimum": 0
+                }
+            },
+            "required": [
+                "type",
+                "x",
+                "ys"
+            ],
+            "additionalProperties": false,
+            "description": "A set of points for each of the `ys`, see `<Scatters>`"
+        },
+        "IColumnSpec": {
+            "type": "object",
+            "properties": {
+                "interactive": {
+                    "type": "boolean",
+                    "description": "Should the plot respond to the mouse with markers & tooltips?",
+                    "default": true
+                },
+                "x": {
+                    "$ref": "#/definitions/ISpecField",
+                    "description": "The field for the x position"
+                },
+                "y": {
+                    "$ref": "#/definitions/ISpecField",
+                    "description": "The field for the y position"
+                },
+                "color": {
+                    "$ref": "#/definitions/ISpecColor",
+                    "description": "The color of the plot, which comes from the theme by default"
+                },
+                "showInLegend": {
+                    "type": "boolean",
+                    "description": "Should the plot be included in the legend?",
+                    "default": true
+                },
+                "type": {
+                    "type": "string",
+                    "const": "column"
+                }
+            },
+            "required": [
+                "type",
+                "x",
+                "y"
+            ],
+            "additionalProperties": false,
+            "description": "A single set of vertical columns, see `<Column>`"
+        },
+        "IColumnsSpec": {
+            "type": "object",
+            "properties": {
+                "stacked": {
+                    "type": "boolean",
+                    "description": "Places the series on top of each other. The axis for the values also needs `aggregate`",
+                    "default": false
+                },
+                "grouped": {
+                    "type": "boolean",
+                    "description": "Places the series next to each other",
+                    "default": false
+                },
+                "interactive": {
+                    "type": "boolean",
+                    "description": "Should the plot respond to the mouse with markers & tooltips?",
+                    "default": true
+                },
+                "x": {
+                    "$ref": "#/definitions/ISpecField",
+                    "description": "The field for the x position"
+                },
+                "ys": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/ISpecField"
+                    },
+                    "description": "The fields for the y position, with one for each series",
+                    "minItems": 1
+                },
+                "colors": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/ISpecColor"
+                    },
+                    "description": "The color of each series, which come from the theme by default",
+                    "minItems": 1
+                },
+                "type": {
+                    "type": "string",
+                    "const": "columns"
+                }
+            },
+            "required": [
+                "type",
+                "x",
+                "ys"
+            ],
+            "additionalProperties": false,
+            "description": "Vertical columns for each of the `ys`, which have to be stacked or grouped. See `<Columns>`"
+        },
+        "IBarSpec": {
+            "type": "object",
+            "properties": {
+                "interactive": {
+                    "type": "boolean",
+                    "description": "Should the plot respond to the mouse with markers & tooltips?",
+                    "default": true
+                },
+                "x": {
+                    "$ref": "#/definitions/ISpecField",
+                    "description": "The field for the x position"
+                },
+                "y": {
+                    "$ref": "#/definitions/ISpecField",
+                    "description": "The field for the y position"
+                },
+                "color": {
+                    "$ref": "#/definitions/ISpecColor",
+                    "description": "The color of the plot, which comes from the theme by default"
+                },
+                "showInLegend": {
+                    "type": "boolean",
+                    "description": "Should the plot be included in the legend?",
+                    "default": true
+                },
+                "type": {
+                    "type": "string",
+                    "const": "bar"
+                }
+            },
+            "required": [
+                "type",
+                "x",
+                "y"
+            ],
+            "additionalProperties": false,
+            "description": "A single set of horizontal bars, see `<Bar>`"
+        },
+        "IBarsSpec": {
+            "type": "object",
+            "properties": {
+                "stacked": {
+                    "type": "boolean",
+                    "description": "Places the series on top of each other. The axis for the values also needs `aggregate`",
+                    "default": false
+                },
+                "grouped": {
+                    "type": "boolean",
+                    "description": "Places the series next to each other",
+                    "default": false
+                },
+                "interactive": {
+                    "type": "boolean",
+                    "description": "Should the plot respond to the mouse with markers & tooltips?",
+                    "default": true
+                },
+                "type": {
+                    "type": "string",
+                    "const": "bars"
+                },
+                "xs": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/ISpecField"
+                    },
+                    "description": "The fields for the x position, with one for each series",
+                    "minItems": 1
+                },
+                "y": {
+                    "$ref": "#/definitions/ISpecField",
+                    "description": "The field for the y position"
+                },
+                "colors": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/ISpecColor"
+                    },
+                    "description": "The color of each series, which come from the theme by default",
+                    "minItems": 1
+                }
+            },
+            "required": [
+                "type",
+                "xs",
+                "y"
+            ],
+            "additionalProperties": false,
+            "description": "Horizontal bars for each of the `xs`, which have to be stacked or grouped. See `<Bars>`"
+        },
+        "IThemeSpec": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+                "base": {
+                    "type": "string",
+                    "enum": [
+                        "light",
+                        "dark"
+                    ],
+                    "description": "The theme to use for any settings that aren't provided",
+                    "default": "light"
+                },
+                "axis": {
+                    "type": "object",
+                    "properties": {
+                        "stroke": {
+                            "$ref": "#/definitions/ISpecColor"
+                        },
+                        "strokeOpacity": {
+                            "type": "number"
+                        },
+                        "strokeWidth": {
+                            "type": "number"
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "droplines": {
+                    "type": "object",
+                    "properties": {
+                        "strokeDasharray": {
+                            "type": "number"
+                        },
+                        "strokeOpacity": {
+                            "type": "number"
+                        },
+                        "strokeWidth": {
+                            "type": "number"
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "markers": {
+                    "type": "object",
+                    "properties": {
+                        "size": {
+                            "type": "number"
+                        },
+                        "stroke": {
+                            "$ref": "#/definitions/ISpecColor"
+                        },
+                        "strokeWidth": {
+                            "type": "number"
+                        },
+                        "shadow": {
+                            "type": "boolean"
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "background": {
+                    "$ref": "#/definitions/ISpecColor"
+                },
+                "font": {
+                    "type": "object",
+                    "properties": {
+                        "family": {
+                            "$ref": "#/definitions/ISpecColor"
+                        },
+                        "size": {
+                            "type": "number"
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "crosshair": {
+                    "type": "object",
+                    "properties": {
+                        "stroke": {
+                            "$ref": "#/definitions/ISpecColor"
+                        },
+                        "strokeOpacity": {
+                            "type": "number"
+                        },
+                        "strokeWidth": {
+                            "type": "number"
+                        },
+                        "strokeDasharray": {
+                            "type": "number"
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "gridlines": {
+                    "type": "object",
+                    "properties": {
+                        "stroke": {
+                            "$ref": "#/definitions/ISpecColor"
+                        },
+                        "strokeOpacity": {
+                            "type": "number"
+                        },
+                        "strokeWidth": {
+                            "type": "number"
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "series": {
+                    "type": "object",
+                    "properties": {
+                        "opacity": {
+                            "type": "number"
+                        },
+                        "selectedOpacity": {
+                            "type": "number"
+                        },
+                        "colors": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/ISpecColor"
+                            }
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "tooltip": {
+                    "type": "object",
+                    "properties": {
+                        "background": {
+                            "$ref": "#/definitions/ISpecColor"
+                        },
+                        "text": {
+                            "$ref": "#/definitions/ISpecColor"
+                        },
+                        "opacity": {
+                            "type": "number"
+                        },
+                        "padding": {
+                            "type": "number"
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "label": {
+                    "type": "object",
+                    "properties": {
+                        "color": {
+                            "$ref": "#/definitions/ISpecColor"
+                        },
+                        "fontSize": {
+                            "type": "number"
+                        },
+                        "fontFamily": {
+                            "$ref": "#/definitions/ISpecColor"
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "legend": {
+                    "type": "object",
+                    "properties": {
+                        "background": {
+                            "$ref": "#/definitions/ISpecColor"
+                        },
+                        "text": {
+                            "$ref": "#/definitions/ISpecColor"
+                        },
+                        "opacity": {
+                            "type": "number"
+                        },
+                        "border": {
+                            "$ref": "#/definitions/ISpecColor"
+                        },
+                        "padding": {
+                            "type": "number"
+                        },
+                        "defaultMaxWidth": {
+                            "type": "number"
+                        },
+                        "defaultMaxHeight": {
+                            "type": "number"
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "menu": {
+                    "type": "object",
+                    "properties": {
+                        "background": {
+                            "$ref": "#/definitions/ISpecColor"
+                        },
+                        "backgroundHover": {
+                            "$ref": "#/definitions/ISpecColor"
+                        },
+                        "backgroundDisabled": {
+                            "$ref": "#/definitions/ISpecColor"
+                        },
+                        "text": {
+                            "$ref": "#/definitions/ISpecColor"
+                        },
+                        "border": {
+                            "$ref": "#/definitions/ISpecColor"
+                        }
+                    },
+                    "additionalProperties": false
+                }
+            },
+            "description": "Changes to make to one of the built in themes. This is based upon `ITheme`, so includes all of its settings"
+        },
+        "IMargin": {
+            "type": "object",
+            "properties": {
+                "left": {
+                    "type": "number",
+                    "description": "Margin to the left of the chart"
+                },
+                "right": {
+                    "type": "number",
+                    "description": "Margin to the right of the chart"
+                },
+                "top": {
+                    "type": "number",
+                    "description": "Margin above the chart"
+                },
+                "bottom": {
+                    "type": "number",
+                    "description": "Margin below the chart"
+                }
+            },
+            "required": [
+                "left",
+                "right",
+                "top",
+                "bottom"
+            ],
+            "additionalProperties": false,
+            "description": "Represents the margin around a chart https://observablehq.com/@d3/margin-convention"
+        },
+        "ICompassPosition": {
+            "type": "string",
+            "enum": [
+                "N",
+                "NE",
+                "E",
+                "SE",
+                "S",
+                "SW",
+                "W",
+                "NW"
+            ],
+            "description": "A docking position around the edge of a chart, named for its compass direction. `\"E\"` (due right, vertically centered) is the default a `<LegendOverlay>` starts docked at"
+        }
+    }
+}
