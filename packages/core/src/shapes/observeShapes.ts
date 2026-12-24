@@ -23,68 +23,46 @@ export const SHAPE_ATTRIBUTES = [
     "style",
 ];
 
-interface ISVGShapeState {
-    /**
-     * The path the plot itself last wrote (for `path` shapes)
-     */
-    source?: string | null;
-    /**
-     * The path we last wrote
-     */
-    written?: string;
-    /**
-     * The original values of any styles we've overridden
-     */
-    overrides?: Map<string, string>;
-}
-
-const states = new WeakMap<Element, ISVGShapeState>();
+/**
+ * Remembers the original `d` of each `path` shape. Other shapes keep their geometry in separate attributes (e.g. `x`),
+ * but for these the plot writes to `d` and we then replace it with the styled version. Without the original, the next
+ * change to the shape (e.g. its color) would sketch the already sketched path.
+ */
+const paths = new WeakMap<Element, { original: string; styled: string }>();
 
 /**
- * Overrides an inline style on an element, remembering the original so it can be restored
+ * Gets the path a plot drew, before any shape style was applied. Plots should use this rather than reading the `d`
+ * attribute when they animate from the current path, otherwise they would animate from the sketched lines.
+ * @param  node     The SVG path element
+ * @return          The original path data
  */
-function override(element: SVGElement, state: ISVGShapeState, property: string, value: string) {
-    state.overrides = state.overrides ?? new Map();
+export function getShapePath(node: Element): string | null {
+    const current = node.getAttribute("d");
+    const path = paths.get(node);
 
-    if (!state.overrides.has(property)) {
-        state.overrides.set(property, element.style.getPropertyValue(property));
-    }
-
-    if (element.style.getPropertyValue(property) !== value) {
-        element.style.setProperty(property, value);
-    }
-}
-
-/**
- * Restores any inline styles that were overridden
- */
-function restore(element: SVGElement, state: ISVGShapeState) {
-    state.overrides?.forEach((value, property) => {
-        if (value) {
-            element.style.setProperty(property, value);
-        } else {
-            element.style.removeProperty(property);
-        }
-    });
-
-    state.overrides = undefined;
+    // Anything other than the styled path we last wrote is a new path from the plot
+    return path && path.styled === current ? path.original : current;
 }
 
 /**
  * Reads the geometry of an SVG shape element
  */
-function readGeometry(node: Element, type: IShapeType, state: ISVGShapeState): IShapeGeometry | null {
+function readGeometry(node: Element, type: IShapeType): IShapeGeometry | null {
     if (type !== "path") {
         return readShapeGeometry(node);
     }
 
-    // For paths the plot writes `d` itself. Anything other than what we last wrote is a new path from the plot
-    const current = node.getAttribute("d");
-    if (current !== state.written) {
-        state.source = current;
-    }
+    const original = getShapePath(node);
+    return original ? { type: "path", d: original } : null;
+}
 
-    return state.source ? { type: "path", d: state.source } : null;
+/**
+ * Sets an inline style, only if it's different so that observers aren't notified needlessly
+ */
+function setStyle(element: SVGElement, property: string, value: string) {
+    if (element.style.getPropertyValue(property) !== value) {
+        element.style.setProperty(property, value);
+    }
 }
 
 /**
@@ -93,19 +71,9 @@ function readGeometry(node: Element, type: IShapeType, state: ISVGShapeState): I
  * @param  node     The SVG element (expected to be a `<path>`)
  * @param  style    The shape style from the theme
  */
-export function applyShapeStyle(node: Element, style: IShapeStyle | undefined) {
+export function applyShapeStyle(node: Element, style: IShapeStyle) {
     const type = node.getAttribute("data-shape") as IShapeType;
-    if (!type) {
-        return;
-    }
-
-    let state = states.get(node);
-    if (!state) {
-        state = {};
-        states.set(node, state);
-    }
-
-    const geometry = readGeometry(node, type, state);
+    const geometry = type && readGeometry(node, type);
     if (!geometry) {
         return;
     }
@@ -115,27 +83,25 @@ export function applyShapeStyle(node: Element, style: IShapeStyle | undefined) {
     const filled = fill !== "none" && fill !== "transparent" && !(type === "path" && !fill);
     const shape = getStyledShape(node, geometry, style, filled);
 
+    if (geometry.type === "path") {
+        paths.set(node, { original: geometry.d, styled: shape.d });
+    }
+
     if (node.getAttribute("d") !== shape.d) {
         node.setAttribute("d", shape.d);
-    }
-    state.written = shape.d;
-
-    if (!shape.sketched) {
-        restore(element, state);
-        return;
     }
 
     // Sketched filled shapes draw their outline and fill lines (e.g. hachure) in the shape's color, with rounded
     // line ends. The fill region is still present (for mouse events) but only visible with a solid fill.
     // Unfilled shapes (e.g. lines & links) keep their own stroke.
-    if (filled) {
-        override(element, state, "stroke-linecap", "round");
-        override(element, state, "stroke-linejoin", "round");
-        override(element, state, "stroke", fill || "black");
-        override(element, state, "stroke-width", `${resolveSketchStyle(style).strokeWidth}`);
+    if (shape.sketched && filled) {
+        setStyle(element, "stroke-linecap", "round");
+        setStyle(element, "stroke-linejoin", "round");
+        setStyle(element, "stroke", fill || "black");
+        setStyle(element, "stroke-width", `${resolveSketchStyle(style).strokeWidth}`);
 
         if (!shape.solidFill) {
-            override(element, state, "fill-opacity", "0");
+            setStyle(element, "fill-opacity", "0");
         }
     }
 }
@@ -156,36 +122,18 @@ function collect(node: Node, nodes: Set<Element>) {
     element.querySelectorAll("[data-shape]").forEach((child) => nodes.add(child));
 }
 
-export interface IShapeObserver {
-    /**
-     * Re-applies the shape style to every shape (e.g. after the style has changed)
-     */
-    refresh: () => void;
-    /**
-     * Stops observing
-     */
-    disconnect: () => void;
-}
-
 /**
  * Watches an SVG layer for shape elements (those with a `data-shape` attribute) and keeps their path in sync
- * with their geometry and the shape style.
+ * with their geometry.
  *
  * Plots only describe the geometry of a shape (e.g. `x`, `y`, `width` & `height` for a rect) and are free to
  * animate those attributes with D3 transitions. Mutation observers run after each animation frame's attribute
  * updates but before the browser paints, so the styled path is regenerated for every frame of an animation.
  * @param  root         The layer to observe
- * @param  getStyle     A function returning the current shape style
- * @return              The observer
+ * @param  style        The shape style from the theme
+ * @return              A function to stop observing
  */
-export function observeShapes(root: Element, getStyle: () => IShapeStyle | undefined): IShapeObserver {
-    const refresh = () => root.querySelectorAll("[data-shape]").forEach((node) => applyShapeStyle(node, getStyle()));
-
-    if (typeof MutationObserver === "undefined") {
-        // istanbul ignore next
-        return { refresh, disconnect: () => undefined };
-    }
-
+export function observeShapes(root: Element, style: IShapeStyle): () => void {
     const observer = new MutationObserver((records) => {
         const nodes = new Set<Element>();
 
@@ -200,12 +148,13 @@ export function observeShapes(root: Element, getStyle: () => IShapeStyle | undef
             }
         });
 
-        const style = getStyle();
         nodes.forEach((node) => node.isConnected && applyShapeStyle(node, style));
     });
 
     observer.observe(root, { subtree: true, childList: true, attributes: true, attributeFilter: SHAPE_ATTRIBUTES });
-    refresh();
 
-    return { refresh, disconnect: () => observer.disconnect() };
+    // Style anything that was drawn before we started observing
+    root.querySelectorAll("[data-shape]").forEach((node) => applyShapeStyle(node, style));
+
+    return () => observer.disconnect();
 }

@@ -18,7 +18,7 @@ describe("Pyramid", () => {
 
         await wait();
 
-        expect(container.querySelectorAll("path.funnel-segment").length).toBe(3);
+        expect(container.querySelectorAll("polygon.funnel-segment").length).toBe(3);
     });
 
     it("should widen from the narrowest segment at the top to the widest flat base at the bottom", async () => {
@@ -35,7 +35,7 @@ describe("Pyramid", () => {
             return Number(topRight.split(",")[0]) - Number(topLeft.split(",")[0]);
         };
 
-        const segments = Array.from(container.querySelectorAll("path.funnel-segment"));
+        const segments = Array.from(container.querySelectorAll("polygon.funnel-segment"));
         const topWidths = segments.map((segment) => topWidthOf(segment.getAttribute("points")));
 
         expect(topWidths[0]).toBeLessThan(topWidths[1]);

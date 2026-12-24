@@ -18,7 +18,7 @@ describe("Dendrogram", () => {
 
         await wait();
 
-        expect(container.querySelectorAll("path.dendrogram-node").length).toBe(5);
+        expect(container.querySelectorAll("circle.dendrogram-node").length).toBe(5);
     });
 
     it("should show a breadcrumb once zoomed in, when both zoomable and breadcrumb are set", async () => {
@@ -39,7 +39,7 @@ describe("Dendrogram", () => {
 
         expect(container.querySelector(".zoom-breadcrumb")).toBeNull();
 
-        const firstNode = container.querySelector("path.dendrogram-node");
+        const firstNode = container.querySelector("circle.dendrogram-node");
         firstNode.dispatchEvent(new MouseEvent("click", { bubbles: true }));
 
         await wait();
@@ -63,7 +63,7 @@ describe("Dendrogram", () => {
 
             await wait();
 
-            expect(container.querySelectorAll("path.radial-dendrogram-node").length).toBe(5);
+            expect(container.querySelectorAll("circle.radial-dendrogram-node").length).toBe(5);
         });
 
         it("should show a breadcrumb once zoomed in, when both zoomable and breadcrumb are set", async () => {
@@ -85,7 +85,7 @@ describe("Dendrogram", () => {
 
             expect(container.querySelector(".zoom-breadcrumb")).toBeNull();
 
-            const firstNode = container.querySelector("path.radial-dendrogram-node");
+            const firstNode = container.querySelector("circle.radial-dendrogram-node");
             firstNode.dispatchEvent(new MouseEvent("click", { bubbles: true }));
 
             await wait();

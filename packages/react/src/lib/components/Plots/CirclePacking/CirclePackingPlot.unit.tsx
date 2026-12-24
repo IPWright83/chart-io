@@ -37,7 +37,7 @@ describe("CirclePackingPlot", () => {
             await wait();
 
             // 2 region groups + 3 product leaves = 5 nodes
-            expect(container.querySelectorAll("path.circle-packing-node").length).toBe(5);
+            expect(container.querySelectorAll("circle.circle-packing-node").length).toBe(5);
         });
 
         it("should hide labels when labels is false", async () => {
@@ -64,7 +64,7 @@ describe("CirclePackingPlot", () => {
             await wait();
 
             expect(customBuildHierarchy).toHaveBeenCalledWith(data, ["region", "product"], "sales", false, "CirclePacking");
-            expect(container.querySelectorAll("path.circle-packing-node").length).toBe(5);
+            expect(container.querySelectorAll("circle.circle-packing-node").length).toBe(5);
         });
 
         describe("should handle event", () => {
@@ -78,7 +78,7 @@ describe("CirclePackingPlot", () => {
 
                 jest.spyOn(store, "dispatch");
 
-                testMouseOver(container, "path.circle-packing-node", onMouseOver, { region: "North", sales: 10 });
+                testMouseOver(container, "circle.circle-packing-node", onMouseOver, { region: "North", sales: 10 });
 
                 const dispatchCalls = (store.dispatch as jest.Mock).mock.calls.map((c) => c[0].type);
                 expect(dispatchCalls).toEqual(
@@ -101,7 +101,7 @@ describe("CirclePackingPlot", () => {
 
                 jest.spyOn(store, "dispatch");
 
-                await testMouseClick(container, "path.circle-packing-node:last-of-type", onClick, {
+                await testMouseClick(container, "circle.circle-packing-node:last-of-type", onClick, {
                     region: "South",
                     product: "Widgets",
                     sales: 10,
@@ -125,7 +125,7 @@ describe("CirclePackingPlot", () => {
                 await wait();
 
                 // The first node in DOM order is "North" (has children) - clicking it should zoom in
-                const firstNode = container.querySelector("path.circle-packing-node");
+                const firstNode = container.querySelector("circle.circle-packing-node");
                 firstNode.dispatchEvent(new MouseEvent("click", { bubbles: true }));
 
                 expect(store.dispatch).toHaveBeenCalledWith(expect.objectContaining({ payload: ["North"] }));
@@ -146,7 +146,7 @@ describe("CirclePackingPlot", () => {
                 await wait();
 
                 // The last node in DOM order is a leaf (South/Widgets) - clicking it shouldn't zoom
-                const leafNode = container.querySelector("path.circle-packing-node:last-of-type");
+                const leafNode = container.querySelector("circle.circle-packing-node:last-of-type");
                 leafNode.dispatchEvent(new MouseEvent("click", { bubbles: true }));
 
                 expect(store.dispatch).not.toHaveBeenCalledWith(expect.objectContaining({ type: "chart/setZoomPath" }));
@@ -171,7 +171,7 @@ describe("CirclePackingPlot", () => {
 
                 await wait();
 
-                const circles = Array.from(container.querySelectorAll("path.circle-packing-node"));
+                const circles = Array.from(container.querySelectorAll("circle.circle-packing-node"));
                 expect(circles.length).toBeGreaterThan(0);
 
                 for (const circle of circles) {

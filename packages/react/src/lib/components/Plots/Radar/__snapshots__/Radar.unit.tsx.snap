@@ -6,37 +6,29 @@ exports[`Radar should assign each series a different color from the palette 1`] 
     <g
       class="g-plot radar-series"
     >
-      <path
+      <polygon
         class="radar-element radar-shape"
-        d="M100,50L169.28,140L74.02,115Z"
-        data-shape="polygon"
         points="100,50 169.2820323027551,140 74.01923788646684,115.00000000000001"
         style="fill: #99c1dc; fill-opacity: 0.15; stroke: #99c1dc; stroke-width: 2;"
       />
-      <path
+      <circle
         class="radar-element radar-marker"
         cx="100"
         cy="50"
-        d="M96,50A4,4 0 1 0 104,50A4,4 0 1 0 96,50Z"
-        data-shape="circle"
         r="4"
         style="fill: #99c1dc; opacity: 0.7;"
       />
-      <path
+      <circle
         class="radar-element radar-marker"
         cx="169.2820323027551"
         cy="140"
-        d="M165.28,140A4,4 0 1 0 173.28,140A4,4 0 1 0 165.28,140Z"
-        data-shape="circle"
         r="4"
         style="fill: #99c1dc; opacity: 0.7;"
       />
-      <path
+      <circle
         class="radar-element radar-marker"
         cx="74.01923788646684"
         cy="115.00000000000001"
-        d="M70.02,115A4,4 0 1 0 78.02,115A4,4 0 1 0 70.02,115Z"
-        data-shape="circle"
         r="4"
         style="fill: #99c1dc; opacity: 0.7;"
       />
@@ -44,37 +36,29 @@ exports[`Radar should assign each series a different color from the palette 1`] 
     <g
       class="g-plot radar-series"
     >
-      <path
+      <polygon
         class="radar-element radar-shape"
-        d="M100,80L134.64,120L22.06,145Z"
-        data-shape="polygon"
         points="100,80 134.64101615137756,120 22.057713659400534,145.00000000000006"
         style="fill: #fc998e; fill-opacity: 0.15; stroke: #fc998e; stroke-width: 2;"
       />
-      <path
+      <circle
         class="radar-element radar-marker"
         cx="100"
         cy="80"
-        d="M96,80A4,4 0 1 0 104,80A4,4 0 1 0 96,80Z"
-        data-shape="circle"
         r="4"
         style="fill: #fc998e; opacity: 0.7;"
       />
-      <path
+      <circle
         class="radar-element radar-marker"
         cx="134.64101615137756"
         cy="120"
-        d="M130.64,120A4,4 0 1 0 138.64,120A4,4 0 1 0 130.64,120Z"
-        data-shape="circle"
         r="4"
         style="fill: #fc998e; opacity: 0.7;"
       />
-      <path
+      <circle
         class="radar-element radar-marker"
         cx="22.057713659400534"
         cy="145.00000000000006"
-        d="M18.06,145A4,4 0 1 0 26.06,145A4,4 0 1 0 18.06,145Z"
-        data-shape="circle"
         r="4"
         style="fill: #fc998e; opacity: 0.7;"
       />

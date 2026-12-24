@@ -1,4 +1,13 @@
-import { chartSelectors, d3, ensureBandwidth, ensureValuesAreUnique, getBandwidthAndOffset, IState } from "@chart-io/core";
+import {
+    chartSelectors,
+    d3,
+    ensureBandwidth,
+    ensureValuesAreUnique,
+    getBandwidthAndOffset,
+    IState,
+    shapeCorners,
+    shapeElement,
+} from "@chart-io/core";
 import type { IDatum, IEventPlotProps, INumericValue } from "@chart-io/core";
 
 import { useSelector } from "react-redux";
@@ -61,7 +70,7 @@ export function BarBase({
         const join = d3
             .select(layer.current)
             .selectAll(".bar")
-            .data(data, (d) => d[y]) as d3.Selection<SVGPathElement, IDatum, Element, unknown>;
+            .data(data, (d) => d[y]) as d3.Selection<SVGRectElement, IDatum, Element, unknown>;
 
         // Exit bars
         join.exit().remove();
@@ -69,8 +78,7 @@ export function BarBase({
         // Enter bars
         const enter = join
             .enter()
-            .append("path")
-            .attr("data-shape", "rect")
+            .append(shapeElement("rect", theme.shape))
             .attr("class", "bar")
             .attr("x", xScale.range()[0] as number)
             // @ts-ignore: TODO: Need to work out casting
@@ -83,7 +91,7 @@ export function BarBase({
         const update = enter
             .merge(join)
             // Only the end of the bar representing the value is rounded
-            .attr("data-corners", (d) => (Number(d[x]) < 0 ? "left" : "right"))
+            .attr("data-corners", (d) => shapeCorners(theme.shape, Number(d[x]) < 0 ? "left" : "right"))
             .style("opacity", theme.series.opacity)
             .on("mouseover", function (event, datum) {
                 // istanbul ignore next

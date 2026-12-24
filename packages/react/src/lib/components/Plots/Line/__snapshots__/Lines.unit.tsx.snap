@@ -10,13 +10,11 @@ exports[`Lines Multiple Series using SVG should render correctly 1`] = `
       <path
         class="line"
         d="M0,100L20,75L40,50                                  "
-        data-shape="path"
         style="fill: none; pointer-events: none; stroke: rgb(153, 193, 220); stroke-width: 2px;"
       />
       <path
         class="line"
         d="M0,100L100,100"
-        data-shape="path"
         style="fill: none; pointer-events: none;"
       />
     </g>
@@ -27,13 +25,11 @@ exports[`Lines Multiple Series using SVG should render correctly 1`] = `
       <path
         class="line"
         d="M0,75L20,50L40,100                                  "
-        data-shape="path"
         style="fill: none; pointer-events: none; stroke: rgb(252, 153, 142); stroke-width: 2px;"
       />
       <path
         class="line"
         d="M0,100L100,100"
-        data-shape="path"
         style="fill: none; pointer-events: none;"
       />
     </g>

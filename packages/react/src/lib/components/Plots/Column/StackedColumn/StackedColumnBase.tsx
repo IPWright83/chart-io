@@ -6,6 +6,8 @@ import {
     ensureValuesAreUnique,
     getBandwidthAndOffset,
     IState,
+    shapeCorners,
+    shapeElement,
 } from "@chart-io/core";
 import type { IColor, IDatum, IEventPlotProps } from "@chart-io/core";
 
@@ -96,8 +98,7 @@ export function StackedColumnBase({
         join.exit().remove();
         const enter = join
             .enter()
-            .append("path")
-            .attr("data-shape", "rect")
+            .append(shapeElement("rect", theme.shape))
             .attr("class", "column")
             .attr("x", (d) => xScale(d.data[x]) - offset)
             .attr("y", () => yScale.range()[0] as number)
@@ -112,7 +113,10 @@ export function StackedColumnBase({
         const update = join
             .merge(enter)
             // Only the outer end of the whole stack is rounded
-            .attr("data-corners", (d, i, elements) => (getParentKey(elements[i] as Element) === ys[ys.length - 1] ? "top" : "none"))
+            .attr("data-corners", (d, i, elements) => {
+                const isOuter = getParentKey(elements[i] as Element) === ys[ys.length - 1];
+                return shapeCorners(theme.shape, isOuter ? "top" : "none");
+            })
             .style("opacity", theme.series.opacity)
             .on("mouseover", function (event: MouseEvent, d) {
                 // istanbul ignore next

@@ -1,4 +1,4 @@
-import { chartSelectors, d3, ensureValuesAreUnique, IState } from "@chart-io/core";
+import { chartSelectors, d3, ensureValuesAreUnique, IState, shapeElement } from "@chart-io/core";
 import type { IColor, IDatum, IOnClick, IOnMouseOut, IOnMouseOver } from "@chart-io/core";
 
 import React, { useMemo } from "react";
@@ -120,8 +120,6 @@ export function DonutBase({
     const width = useSelector((s: IState) => chartSelectors.dimensions.width(s));
     const height = useSelector((s: IState) => chartSelectors.dimensions.height(s));
     const theme = useSelector((s: IState) => chartSelectors.theme(s));
-
-    // Default to the corner radius of the theme's shape style (e.g. a rounded theme)
     const cornerRadius = cornerRadiusProp ?? theme.shape?.cornerRadius ?? 0;
     const animationDuration = useSelector((s: IState) => chartSelectors.animationDuration(s));
 
@@ -171,8 +169,7 @@ export function DonutBase({
         // Enter slices
         const enter = join
             .enter()
-            .append("path")
-            .attr("data-shape", "path")
+            .append(shapeElement("path", theme.shape))
             .attr("class", "pie-slice")
             .attr("data-path-type", "arc")
             .attr("transform", `translate(${cx}, ${cy})`)

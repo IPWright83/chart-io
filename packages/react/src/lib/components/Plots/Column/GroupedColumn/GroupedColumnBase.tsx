@@ -1,4 +1,12 @@
-import { chartSelectors, d3, ensureBandwidth, getBandwidthAndOffset, IState } from "@chart-io/core";
+import {
+    chartSelectors,
+    d3,
+    ensureBandwidth,
+    getBandwidthAndOffset,
+    IState,
+    shapeCorners,
+    shapeElement,
+} from "@chart-io/core";
 import type { IColor, IDatum, IEventPlotProps, INumericValue } from "@chart-io/core";
 
 import { useSelector } from "react-redux";
@@ -82,8 +90,7 @@ export function GroupedColumnBase({
         join.exit().remove();
         const enter = join
             .enter()
-            .append("path")
-            .attr("data-shape", "rect")
+            .append(shapeElement("rect", theme.shape))
             .attr("class", "column")
             .attr("x", (d) => xScale(d[x]) + x1Scale(d.key) - offset)
             .attr("y", yScale.range()[0] as number)
@@ -95,7 +102,7 @@ export function GroupedColumnBase({
         const update = join
             .merge(enter)
             // Only the end of the column representing the value is rounded
-            .attr("data-corners", (d) => (Number(d.value) < 0 ? "bottom" : "top"))
+            .attr("data-corners", (d) => shapeCorners(theme.shape, Number(d.value) < 0 ? "bottom" : "top"))
             .style("opacity", theme.series.opacity)
             .on("mouseover", function (event, datum) {
                 // istanbul ignore next

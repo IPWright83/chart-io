@@ -336,7 +336,7 @@ export const SketchSolidCanvas: Story = {
 export const SketchRounded: Story = {
     name: "Sketch + Rounded",
     args: {
-        shape: { cornerRadius: 8, sketch: { fillStyle: "cross-hatch", hachureGap: 6 } },
+        shape: { cornerRadius: 8, sketch: { fillStyle: "cross-hatch" } },
         fontFamily: HANDWRITTEN_FONT,
     },
 };

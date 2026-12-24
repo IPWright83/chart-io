@@ -14,45 +14,22 @@ export type ISketchFillStyle = "hachure" | "solid" | "zigzag" | "cross-hatch" | 
  */
 export interface ISketchStyle {
     /**
-     * How rough the drawing is. 0 gives crisp lines, higher numbers are increasingly wobbly
+     * How rough the drawing is. 0 gives crisp straight lines, higher numbers are increasingly wobbly and curved.
+     * Outlines are drawn twice to look more hand-drawn, unless the roughness is below 0.5
      * @default 1
      */
     roughness?: number;
     /**
-     * How much lines bow away from a straight line
-     * @default 1
-     */
-    bowing?: number;
-    /**
-     * How the inside of filled shapes is drawn
+     * How the inside of filled shapes is drawn. The default, "hachure", shades them with diagonal lines
      * @default "hachure"
      */
     fillStyle?: ISketchFillStyle;
     /**
-     * The gap in pixels between hachure lines
-     * @default 4
-     */
-    hachureGap?: number;
-    /**
-     * The angle of hachure lines in degrees
-     * @default -41
-     */
-    hachureAngle?: number;
-    /**
-     * The width of the fill lines (e.g. hachure lines or dots)
-     * @default 1
-     */
-    fillWeight?: number;
-    /**
-     * The width of the sketched outline of filled shapes. Unfilled shapes such as lines keep their own stroke width
+     * The width of the lines used to draw filled shapes, both their outline and shading. Thicker lines are spaced
+     * further apart. Unfilled shapes such as lines keep their own stroke width
      * @default 1
      */
     strokeWidth?: number;
-    /**
-     * By default rough outlines are drawn twice to look more hand-drawn. Set this to draw them once
-     * @default false
-     */
-    disableMultiStroke?: boolean;
 }
 
 /**

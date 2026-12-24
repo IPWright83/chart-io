@@ -1,4 +1,4 @@
-import { chartSelectors, d3, IState } from "@chart-io/core";
+import { chartSelectors, d3, IState, shapeElement } from "@chart-io/core";
 
 import React from "react";
 import { useSelector } from "react-redux";
@@ -94,6 +94,7 @@ export function LinksPlot<L extends { source: unknown; target: unknown }>({
 }: ILinksPlotProps<L>) {
     const width = useSelector((s: IState) => chartSelectors.dimensions.width(s));
     const height = useSelector((s: IState) => chartSelectors.dimensions.height(s));
+    const theme = useSelector((s: IState) => chartSelectors.theme(s));
     const animationDuration = useSelector((s: IState) => chartSelectors.animationDuration(s));
 
     useRender(() => {
@@ -109,8 +110,7 @@ export function LinksPlot<L extends { source: unknown; target: unknown }>({
 
         const enter = join
             .enter()
-            .append("path")
-            .attr("data-shape", "path")
+            .append(shapeElement("path", theme.shape))
             .attr("class", className)
             .attr("data-path-type", pathType)
             .attr("d", (link) => path({ ...link, source: link.target } as L))

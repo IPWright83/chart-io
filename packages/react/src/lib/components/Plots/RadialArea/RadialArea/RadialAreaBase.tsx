@@ -1,4 +1,13 @@
-import { chartSelectors, d3, interpolateMultiPath, isNullOrUndefined, IState, renderCanvasPath } from "@chart-io/core";
+import {
+    chartSelectors,
+    d3,
+    getShapePath,
+    interpolateMultiPath,
+    isNullOrUndefined,
+    IState,
+    renderCanvasPath,
+    shapeElement,
+} from "@chart-io/core";
 import type { IColor, IScaleMode } from "@chart-io/core";
 
 import React, { useMemo } from "react";
@@ -141,8 +150,9 @@ export function RadialAreaBase({
             renderCanvasPath(
                 context,
                 "radial-area",
+                areaShape,
                 // @ts-ignore: TODO: Not sure how to fix this
-                areaShape(sortedData),
+                sortedData,
                 { fill: filled ? fillColor.toString() : "none", stroke: strokeColor.toString() },
                 [cx, cy],
             );
@@ -160,7 +170,7 @@ export function RadialAreaBase({
 
         let path = d3.select(layer.current).select<SVGPathElement>("path.radial-area");
         if (path.empty()) {
-            path = d3.select(layer.current).append("path").attr("data-shape", "path").attr("class", "radial-area");
+            path = d3.select(layer.current).append(shapeElement("path", theme.shape)).attr("class", "radial-area");
         }
 
         // @ts-ignore: TODO: Not sure how to fix this
@@ -175,7 +185,7 @@ export function RadialAreaBase({
             .duration(animationDuration)
             .attrTween("d", function () {
                 // Nothing to animate from on the very first render - jump straight to the final shape
-                const previous = d3.select(this).attr("d") || current;
+                const previous = getShapePath(this) || current;
                 return interpolateMultiPath(previous, current);
             });
     }, [

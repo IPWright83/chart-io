@@ -2,7 +2,7 @@ import { absolutize, normalize, parsePath } from "path-data-parser";
 import type { IColor, IShapeStyle } from "../types";
 
 import { getCanvasShapeStyle } from "./canvasShapeStyle";
-import { createStyledShape, getStyledShape, resolveSketchStyle } from "./createStyledShape";
+import { createStyledShape, getStyledShape, isShapeStyled, resolveSketchStyle } from "./createStyledShape";
 import type { IStyledShape } from "./createStyledShape";
 import { readShapeGeometry } from "./geometry";
 import type { IShapeGeometry } from "./geometry";
@@ -258,25 +258,66 @@ export function getShapeKey(owner: object, name: string): object {
 }
 
 /**
- * Draws SVG path data straight to a canvas with the canvas's shape style (see `setCanvasShapeStyle`).
+ * A D3 shape generator (e.g. `d3.line()`), which draws to its context or returns SVG path data without one
+ */
+export interface IPathGenerator<T> {
+    (datum: T): string | null | void;
+    context(context: CanvasRenderingContext2D | null): unknown;
+}
+
+/**
+ * Draws a D3 shape straight to a canvas with the canvas's shape style (see `setCanvasShapeStyle`).
  * Used by plots that draw a path directly with a D3 shape generator, rather than through virtual DOM nodes.
  * @param  context      The canvas context
  * @param  name         A name identifying the path within the canvas (e.g. the series), keeping its sketch stable
- * @param  d            The SVG path data
+ * @param  generator    The D3 shape generator
+ * @param  datum        The data to generate the shape from
  * @param  paint        The colors & widths of the path
  * @param  translate    An optional translation to draw the path with
  */
-export function renderCanvasPath(
+export function renderCanvasPath<T>(
     context: CanvasRenderingContext2D,
     name: string,
-    d: string | null | undefined,
+    generator: IPathGenerator<T>,
+    datum: T,
     paint: IShapePaint,
     translate?: [number, number],
 ) {
-    if (!d) {
+    const style = getCanvasShapeStyle(context.canvas);
+
+    if (isShapeStyled(style, "path")) {
+        generator.context(null);
+        const d = generator(datum);
+
+        if (d) {
+            const key = getShapeKey(context.canvas, name);
+            renderStyledGeometry(context, key, { type: "path", d, translate }, paint, style);
+        }
+
         return;
     }
 
-    const style = getCanvasShapeStyle(context.canvas);
-    renderStyledGeometry(context, getShapeKey(context.canvas, name), { type: "path", d, translate }, paint, style);
+    // Without a style D3 can draw directly to the canvas, which avoids generating and then parsing path data
+    context.save();
+
+    if (translate) {
+        context.translate(translate[0], translate[1]);
+    }
+
+    context.beginPath();
+    generator.context(context);
+    generator(datum);
+
+    if (isPainted(paint.fill)) {
+        context.fillStyle = paint.fill;
+        context.fill();
+    }
+
+    if (isPainted(paint.stroke)) {
+        context.strokeStyle = paint.stroke;
+        context.lineWidth = paint.strokeWidth ?? 1;
+        context.stroke();
+    }
+
+    context.restore();
 }

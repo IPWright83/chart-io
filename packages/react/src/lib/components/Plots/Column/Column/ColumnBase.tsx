@@ -1,4 +1,13 @@
-import { chartSelectors, d3, ensureBandwidth, ensureValuesAreUnique, getBandwidthAndOffset, IState } from "@chart-io/core";
+import {
+    chartSelectors,
+    d3,
+    ensureBandwidth,
+    ensureValuesAreUnique,
+    getBandwidthAndOffset,
+    IState,
+    shapeCorners,
+    shapeElement,
+} from "@chart-io/core";
 import type { IEventPlotProps, INumericValue } from "@chart-io/core";
 
 import { useSelector } from "react-redux";
@@ -60,7 +69,7 @@ export function ColumnBase({
         // D3 data join
         const join = d3
             .select(layer.current)
-            .selectAll<SVGPathElement, any>(".column")
+            .selectAll<SVGRectElement, any>(".column")
             .data(data, (d) => d[x]?.toString());
 
         // Exit bars
@@ -69,8 +78,7 @@ export function ColumnBase({
         // Enter bars
         const enter = join
             .enter()
-            .append("path")
-            .attr("data-shape", "rect")
+            .append(shapeElement("rect", theme.shape))
             .attr("class", "column")
             // @ts-ignore: TODO: Need to work out casting
             .attr("x", (d) => xScale(d[x]) - offset)
@@ -83,7 +91,7 @@ export function ColumnBase({
         const update = enter
             .merge(join)
             // Only the end of the column representing the value is rounded
-            .attr("data-corners", (d) => (Number(d[y]) < 0 ? "bottom" : "top"))
+            .attr("data-corners", (d) => shapeCorners(theme.shape, Number(d[y]) < 0 ? "bottom" : "top"))
             .style("opacity", theme.series.opacity)
             .on("mouseover", function (event, datum) {
                 // istanbul ignore next

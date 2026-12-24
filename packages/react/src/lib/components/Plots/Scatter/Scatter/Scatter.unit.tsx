@@ -56,7 +56,7 @@ describe("Scatter", () => {
                 });
 
                 jest.spyOn(store, "dispatch");
-                await testMouseOver(container, 'path[data-shape="circle"]', onMouseOver, expectedDatum);
+                await testMouseOver(container, "circle", onMouseOver, expectedDatum);
 
                 const dispatchCalls = (store.dispatch as jest.Mock).mock.calls.map((c) => c[0].type);
 
@@ -82,7 +82,7 @@ describe("Scatter", () => {
                 });
 
                 jest.spyOn(store, "dispatch");
-                await testMouseExit(container, 'path[data-shape="circle"]', onMouseOut, expectedDatum);
+                await testMouseExit(container, "circle", onMouseOut, expectedDatum);
 
                 const dispatchCalls = (store.dispatch as jest.Mock).mock.calls.map((c) => c[0].type);
 
@@ -115,7 +115,7 @@ describe("Scatter", () => {
 
                 jest.spyOn(store, "dispatch");
 
-                await testMouseClick(container, 'path[data-shape="circle"]', onClick, expectedDatum);
+                await testMouseClick(container, "circle", onClick, expectedDatum);
             });
 
             it("left-click opens a datum context menu for the point, via useDatumContextMenu", async () => {
@@ -126,7 +126,7 @@ describe("Scatter", () => {
                 });
 
                 jest.spyOn(store, "dispatch");
-                fireEvent.click(container.querySelector('path[data-shape="circle"]'), { clientX: 42, clientY: 24 });
+                fireEvent.click(container.querySelector("circle"), { clientX: 42, clientY: 24 });
 
                 expect(store.dispatch).toHaveBeenCalledWith(
                     expect.objectContaining({

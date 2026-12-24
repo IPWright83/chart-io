@@ -15,18 +15,6 @@ import { renderRibbon } from "./renderRibbon";
 import { renderText } from "./renderText";
 
 /**
- * The node name equivalent of each shape type. Shapes are always `<path>` elements, but are drawn
- * from their geometry attributes like the element they represent
- */
-const SHAPE_NODE_NAMES: Record<IShapeType, string> = {
-    rect: "RECT",
-    circle: "CIRCLE",
-    polygon: "POLYGON",
-    polyline: "POLYLINE",
-    path: "PATH",
-};
-
-/**
  * Renders the canvas elements based on the join
  * @param  context             The Canvas context object to render to
  * @param  join                The D3 data join to render
@@ -53,15 +41,15 @@ export function renderElements(
         const node = elements[i];
         const overrideColor = colors ? colors[index++] : null;
 
-        // Shapes that are affected by the shape style are drawn by the shape renderer. Everything else
-        // (including all shapes when there is no shape style) is drawn exactly as before
+        // Plots only use a `data-shape` for shapes affected by the shape style (see `shapeElement`)
         const shapeType = node.getAttribute("data-shape") as IShapeType | null;
-        if (shapeType && isShapeStyled(shapeStyle, shapeType)) {
+        if (isShapeStyled(shapeStyle, shapeType)) {
             renderStyledShape(context, node, shapeStyle, overrideColor);
             return;
         }
 
-        switch (shapeType ? SHAPE_NODE_NAMES[shapeType] : node.nodeName) {
+        // The virtual (hit-testing) canvas has no shape style, so draws those shapes as their primitive
+        switch (shapeType?.toUpperCase() ?? node.nodeName) {
             case "CIRCLE":
                 renderCircle(context, node, overrideColor);
                 break;

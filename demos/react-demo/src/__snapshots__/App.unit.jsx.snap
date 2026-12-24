@@ -810,21 +810,17 @@ exports[`renders learn react link 1`] = `
             class="g-plot scatter"
             clip-path="url(#clip-path-test-chart)"
           >
-            <path
+            <circle
               class="scatter-point"
               cx="250"
               cy="250"
-              d="M245,250A5,5 0 1 0 255,250A5,5 0 1 0 245,250Z"
-              data-shape="circle"
               r="5"
               style="stroke: rgb(107, 135, 154); fill: rgba(153, 193, 220, 0.7); opacity: 0.7;"
             />
-            <path
+            <circle
               class="scatter-point"
               cx="470"
               cy="30"
-              d="M465,30A5,5 0 1 0 475,30A5,5 0 1 0 465,30Z"
-              data-shape="circle"
               r="5"
               style="stroke: rgb(107, 135, 154); fill: rgba(153, 193, 220, 0.7); opacity: 0.7;"
             />

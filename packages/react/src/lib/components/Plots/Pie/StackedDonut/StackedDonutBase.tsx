@@ -5,6 +5,7 @@ import {
     d3,
     ensureCombinationsAreUnique,
     IState,
+    shapeElement,
 } from "@chart-io/core";
 import type { IColor, IData, IHierarchyDatum, IHierarchyNode, IOnClick, IOnMouseOut, IOnMouseOver } from "@chart-io/core";
 
@@ -161,8 +162,6 @@ export function StackedDonutBase({
     const width = useSelector((s: IState) => chartSelectors.dimensions.width(s));
     const height = useSelector((s: IState) => chartSelectors.dimensions.height(s));
     const theme = useSelector((s: IState) => chartSelectors.theme(s));
-
-    // Default to the corner radius of the theme's shape style (e.g. a rounded theme)
     const cornerRadius = cornerRadiusProp ?? theme.shape?.cornerRadius ?? 0;
     const animationDuration = useSelector((s: IState) => chartSelectors.animationDuration(s));
     const { path: zoomPath, zoomTo } = useZoom(zoomable);
@@ -255,8 +254,7 @@ export function StackedDonutBase({
         // Enter slices
         const enter = join
             .enter()
-            .append("path")
-            .attr("data-shape", "path")
+            .append(shapeElement("path", theme.shape))
             .attr("class", "pie-slice")
             .attr("data-path-type", "arc")
             .attr("transform", `translate(${cx}, ${cy})`)

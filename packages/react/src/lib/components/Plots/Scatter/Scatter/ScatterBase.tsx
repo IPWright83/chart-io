@@ -1,4 +1,4 @@
-import { chartSelectors, d3, IState } from "@chart-io/core";
+import { chartSelectors, d3, IState, shapeElement } from "@chart-io/core";
 import type { IDatum, IEventPlotProps, INumericValue } from "@chart-io/core";
 
 import { useSelector } from "react-redux";
@@ -76,7 +76,7 @@ export function ScatterBase({
         // prettier-ignore
         const join = d3.select(layer.current)
             .selectAll(".scatter-point")
-            .data(data.filter((d) => d[y] !== null && d[y] !== undefined)) as d3.Selection<SVGPathElement, IDatum, Element, unknown>;
+            .data(data.filter((d) => d[y] !== null && d[y] !== undefined)) as d3.Selection<SVGCircleElement, IDatum, Element, unknown>;
 
         // Exit points
         // prettier-ignore
@@ -90,8 +90,7 @@ export function ScatterBase({
         // Enter in new points
         const enter = join
             .enter()
-            .append("path")
-            .attr("data-shape", "circle")
+            .append(shapeElement("circle", theme.shape))
             .attr("class", "scatter-point")
             .attr("cx", (d) => xScale(d[x] as INumericValue) + bandwidth)
             .attr("cy", (d) => yScale(d[y] as INumericValue))

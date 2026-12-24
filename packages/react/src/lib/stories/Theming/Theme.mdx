@@ -41,8 +41,23 @@ The current schema for the theme object is as follows:
 | `series`     | `opacity`         | number   | The [opacity](https://developer.mozilla.org/en-US/docs/Web/SVG/Attribute/stroke-opacity) of the series fill (e.g. points, bars, areas)                   |
 | `series`     | `selectedOpacity` | number   | The [opacity](https://developer.mozilla.org/en-US/docs/Web/SVG/Attribute/stroke-opacity) of the series fill when hovered over (e.g. points, bars, areas) |
 | `series`     | `colors`          | string[] | The hex or rgb colors to use for the different series                                                                                                    |
-| `shape`      | `cornerRadius`    | number   | The radius to round the corners of shapes by (e.g. columns, bars, slices). See [Styles](?path=/docs/styles--docs)                                        |
-| `shape`      | `sketch`          | boolean \| object | Gives every shape a hand-drawn look. See [Styles](?path=/docs/styles--docs)                                                                     |
+| `shape`      | `cornerRadius`    | number   | The radius in pixels to round the corners of shapes by (e.g. columns, bars, treemap cells, funnel segments, slices). Defaults to `0`                      |
+| `shape`      | `sketch`          | boolean \| object | Gives every shape a hand-drawn look. `true` uses the default settings, or use an object with the properties below. Defaults to `false`         |
+| `shape`      | `sketch.roughness` | number  | How rough the lines are. `0` is crisp and straight, higher values are increasingly wobbly. Defaults to `1`                                               |
+| `shape`      | `sketch.fillStyle` | string  | How shapes are filled: `"hachure"` (diagonal lines), `"solid"`, `"zigzag"`, `"cross-hatch"`, `"dots"`, `"dashed"` or `"zigzag-line"`. Defaults to `"hachure"` |
+| `shape`      | `sketch.strokeWidth` | number | The width in pixels of the outline and fill lines of filled shapes. Unfilled shapes (e.g. lines) keep their own width. Defaults to `1`                 |
+
+The `shape` properties are all optional, and shapes are drawn plainly without them. See [Styles](?path=/docs/styles--docs) for examples of each, for instance:
+
+```javascript
+const theme = {
+    ...themes.light,
+    shape: {
+        cornerRadius: 6,
+        sketch: { roughness: 1.5, fillStyle: "cross-hatch", strokeWidth: 1 },
+    },
+};
+```
 
 ## Examples
 

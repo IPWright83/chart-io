@@ -8,22 +8,16 @@ exports[`Columns Grouped using SVG should render correctly 1`] = `
       clip-path="url(#clip-path-test)"
     >
       <g>
-        <path
+        <rect
           class="column"
-          d="M2,100h23v0h-23Z"
-          data-corners="top"
-          data-shape="rect"
           height="0"
           style="fill: #99c1dc; opacity: 0.7;"
           width="23"
           x="2"
           y="100"
         />
-        <path
+        <rect
           class="column"
-          d="M26,100h23v0h-23Z"
-          data-corners="top"
-          data-shape="rect"
           height="0"
           style="fill: #fc998e; opacity: 0.7;"
           width="23"
@@ -32,22 +26,16 @@ exports[`Columns Grouped using SVG should render correctly 1`] = `
         />
       </g>
       <g>
-        <path
+        <rect
           class="column"
-          d="M52,100h23v0h-23Z"
-          data-corners="top"
-          data-shape="rect"
           height="0"
           style="fill: #99c1dc; opacity: 0.7;"
           width="23"
           x="52"
           y="100"
         />
-        <path
+        <rect
           class="column"
-          d="M76,100h23v0h-23Z"
-          data-corners="top"
-          data-shape="rect"
           height="0"
           style="fill: #fc998e; opacity: 0.7;"
           width="23"
@@ -68,22 +56,16 @@ exports[`Columns Stacked using SVG should render correctly 1`] = `
       clip-path="url(#clip-path-test)"
     >
       <g>
-        <path
+        <rect
           class="column"
-          d="M0,100h50v0h-50Z"
-          data-corners="none"
-          data-shape="rect"
           height="0"
           style="fill: #99c1dc; opacity: 0.7;"
           width="50"
           x="0"
           y="100"
         />
-        <path
+        <rect
           class="column"
-          d="M50,100h50v0h-50Z"
-          data-corners="none"
-          data-shape="rect"
           height="0"
           style="fill: #99c1dc; opacity: 0.7;"
           width="50"
@@ -92,22 +74,16 @@ exports[`Columns Stacked using SVG should render correctly 1`] = `
         />
       </g>
       <g>
-        <path
+        <rect
           class="column"
-          d="M0,100h50v0h-50Z"
-          data-corners="top"
-          data-shape="rect"
           height="0"
           style="fill: #fc998e; opacity: 0.7;"
           width="50"
           x="0"
           y="100"
         />
-        <path
+        <rect
           class="column"
-          d="M50,100h50v0h-50Z"
-          data-corners="top"
-          data-shape="rect"
           height="0"
           style="fill: #fc998e; opacity: 0.7;"
           width="50"

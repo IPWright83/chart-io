@@ -148,7 +148,7 @@ export const Basic = {
     y: "Unit Price",
     x: "Item Type",
   },
-  play: createSVGTest("path.column", { clientX: 107, clientY: 396 }),
+  play: createSVGTest("rect.column", { clientX: 107, clientY: 396 }),
 };
 
 export const Color = {
@@ -194,7 +194,7 @@ export const Stacked = {
     y2: "Unit Cost",
     stacked: true,
   },
-  play: createSVGTest("path.column", { clientX: 107, clientY: 396 }),
+  play: createSVGTest("rect.column", { clientX: 107, clientY: 396 }),
 };
 
 export const Grouped = {
@@ -205,7 +205,7 @@ export const Grouped = {
     y2: "Unit Cost",
     grouped: true,
   },
-  play: createSVGTest("path.column", { clientX: 107, clientY: 396 }),
+  play: createSVGTest("rect.column", { clientX: 107, clientY: 396 }),
 };
 
 export const CustomTheme = {

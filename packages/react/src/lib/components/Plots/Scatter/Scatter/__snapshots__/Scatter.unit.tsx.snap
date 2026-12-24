@@ -7,21 +7,17 @@ exports[`Scatter using SVG should render correctly 1`] = `
       class="g-plot scatter"
       clip-path="url(#clip-path-test)"
     >
-      <path
+      <circle
         class="scatter-point"
         cx="25"
         cy="25"
-        d="M20,25A5,5 0 1 0 30,25A5,5 0 1 0 20,25Z"
-        data-shape="circle"
         r="5"
         style="stroke: rgb(107, 135, 154); fill: rgba(153, 193, 220, 0.7); opacity: 0.7;"
       />
-      <path
+      <circle
         class="scatter-point"
         cx="50"
         cy="50"
-        d="M45,50A5,5 0 1 0 55,50A5,5 0 1 0 45,50Z"
-        data-shape="circle"
         r="5"
         style="stroke: rgb(107, 135, 154); fill: rgba(153, 193, 220, 0.7); opacity: 0.7;"
       />

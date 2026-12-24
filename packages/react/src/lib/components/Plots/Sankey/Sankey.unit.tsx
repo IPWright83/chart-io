@@ -18,7 +18,7 @@ describe("Sankey", () => {
         await wait();
 
         // Coal, Gas, the shared Electricity node, Homes and Industry
-        expect(container.querySelectorAll("path.sankey-node").length).toBe(5);
+        expect(container.querySelectorAll("rect.sankey-node").length).toBe(5);
     });
 
     it("should render a link for every consecutive pair of columns", async () => {

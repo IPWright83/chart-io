@@ -124,7 +124,7 @@ export const Basic = {
         filled: true,
     },
     // Targets the "Speed" vertex marker for Player A, near the top of the chart
-    play: createSVGTest("path.radar-marker", { clientX: 416, clientY: 76 }),
+    play: createSVGTest("circle.radar-marker", { clientX: 416, clientY: 76 }),
 };
 
 export const Canvas = {
@@ -146,7 +146,7 @@ export const SingleSeries = {
         data: [twoPlayers[0]],
     },
     // Targets the "Speed" vertex marker for Player A, near the top of the chart
-    play: createSVGTest("path.radar-marker", { clientX: 416, clientY: 76 }),
+    play: createSVGTest("circle.radar-marker", { clientX: 416, clientY: 76 }),
 };
 
 export const ThreeSeries = {
@@ -157,7 +157,7 @@ export const ThreeSeries = {
         data: threePlayers,
     },
     // Targets the "Speed" vertex marker for Player A, near the top of the chart
-    play: createSVGTest("path.radar-marker", { clientX: 416, clientY: 76 }),
+    play: createSVGTest("circle.radar-marker", { clientX: 416, clientY: 76 }),
 };
 
 export const Unfilled = {
@@ -171,7 +171,7 @@ export const Unfilled = {
     // Targets the "Speed" vertex marker for Player A, near the top of the chart. Its radius (and so
     // its screen position) differs slightly from the other stories, since the shared domain now
     // spans 5 players instead of 2-3
-    play: createSVGTest("path.radar-marker", { clientX: 416, clientY: 97 }),
+    play: createSVGTest("circle.radar-marker", { clientX: 416, clientY: 97 }),
 };
 
 // GPUs are the series (one row each); each spec is its own spoke with its own natural domain -
@@ -226,5 +226,5 @@ export const DifferentDomains = {
         ...Basic.args,
     },
     // Targets the "Memory (GB)" vertex marker for the first GPU, near the top of the chart
-    play: createSVGTest("path.radar-marker", { clientX: 416, clientY: 76 }),
+    play: createSVGTest("circle.radar-marker", { clientX: 416, clientY: 76 }),
 };

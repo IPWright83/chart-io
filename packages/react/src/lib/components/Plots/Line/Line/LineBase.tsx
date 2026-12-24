@@ -1,4 +1,12 @@
-import { chartSelectors, d3, interpolateMultiPath, isNullOrUndefined, IState, renderCanvasPath } from "@chart-io/core";
+import {
+    chartSelectors,
+    d3,
+    getShapePath,
+    interpolateMultiPath,
+    isNullOrUndefined,
+    IState,
+    renderCanvasPath,
+} from "@chart-io/core";
 import type { IPlotProps } from "@chart-io/core";
 
 import { useMemo } from "react";
@@ -35,7 +43,7 @@ export function LineBase({
     useLegendItem(y, "line", showInLegend, seriesColor);
 
     // Used to create our initial path
-    usePathCreator(layer, x, y, xScale, yScale);
+    usePathCreator(layer, x, y, xScale, yScale, theme.shape);
 
     /* On future renders we want to update the path */
     useRender(() => {
@@ -56,7 +64,7 @@ export function LineBase({
             context.clearRect(0, 0, width, height);
 
             // @ts-ignore: TODO: Need to work out casting
-            renderCanvasPath(context, "line", lineShape(sortedData), { stroke: `${seriesColor}`, strokeWidth: 2 });
+            renderCanvasPath(context, "line", lineShape, sortedData, { stroke: `${seriesColor}`, strokeWidth: 2 });
 
             // Note that because we've drawn directly to the canvas, there is no need
             // for us to use the canvas render loop
@@ -73,7 +81,7 @@ export function LineBase({
             .transition("line")
             .duration(animationDuration)
             .attrTween("d", function (d) {
-                const previous = d3.select(this).attr("d");
+                const previous = getShapePath(this as Element);
 
                 // @ts-ignore: TODO: Work out how to fix this line
                 const current = lineShape(d);

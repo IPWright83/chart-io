@@ -20,7 +20,7 @@ describe("Funnel", () => {
 
         await wait();
 
-        expect(container.querySelectorAll("path.funnel-segment").length).toBe(3);
+        expect(container.querySelectorAll("polygon.funnel-segment").length).toBe(3);
     });
 
     it("should narrow from the widest segment at the top to the narrowest at the bottom", async () => {
@@ -37,7 +37,7 @@ describe("Funnel", () => {
             return Number(topRight.split(",")[0]) - Number(topLeft.split(",")[0]);
         };
 
-        const segments = Array.from(container.querySelectorAll("path.funnel-segment"));
+        const segments = Array.from(container.querySelectorAll("polygon.funnel-segment"));
         const topWidths = segments.map((segment) => topWidthOf(segment.getAttribute("points")));
 
         expect(topWidths[0]).toBeGreaterThan(topWidths[1]);
@@ -71,7 +71,7 @@ describe("Funnel", () => {
 
             await wait();
 
-            testMouseOver(container, "path.funnel-segment", onMouseOver, expectedDatum);
+            testMouseOver(container, "polygon.funnel-segment", onMouseOver, expectedDatum);
         });
 
         it("click correctly on a segment", async () => {
@@ -83,7 +83,7 @@ describe("Funnel", () => {
 
             await wait();
 
-            await testMouseClick(container, "path.funnel-segment", onClick, expectedDatum);
+            await testMouseClick(container, "polygon.funnel-segment", onClick, expectedDatum);
         });
     });
 });

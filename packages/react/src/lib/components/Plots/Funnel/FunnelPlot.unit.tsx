@@ -49,7 +49,7 @@ describe("FunnelPlot", () => {
 
             await wait();
 
-            expect(container.querySelectorAll("path.funnel-segment").length).toBe(3);
+            expect(container.querySelectorAll("polygon.funnel-segment").length).toBe(3);
         });
 
         it("should render inverted (Pyramid) correctly", async () => {
@@ -76,7 +76,7 @@ describe("FunnelPlot", () => {
 
             await wait();
 
-            const segments = Array.from(container.querySelectorAll("path.funnel-segment"));
+            const segments = Array.from(container.querySelectorAll("polygon.funnel-segment"));
             const topWidthOf = (points: string) => {
                 const [topLeft, topRight] = points.trim().split(/\s+/);
                 return Number(topRight.split(",")[0]) - Number(topLeft.split(",")[0]);
@@ -98,7 +98,7 @@ describe("FunnelPlot", () => {
 
                 jest.spyOn(store, "dispatch");
 
-                testMouseOver(container, "path.funnel-segment", onMouseOver, expectedDatum);
+                testMouseOver(container, "polygon.funnel-segment", onMouseOver, expectedDatum);
 
                 const dispatchCalls = (store.dispatch as jest.Mock).mock.calls.map((c) => c[0].type);
 
@@ -119,7 +119,7 @@ describe("FunnelPlot", () => {
                     data,
                 });
 
-                await testMouseClick(container, "path.funnel-segment", onClick, expectedDatum);
+                await testMouseClick(container, "polygon.funnel-segment", onClick, expectedDatum);
             });
 
             it("should not trigger events when interactive is false", async () => {
@@ -141,7 +141,7 @@ describe("FunnelPlot", () => {
 
                 await wait();
 
-                const segment = container.querySelector("path.funnel-segment");
+                const segment = container.querySelector("polygon.funnel-segment");
                 segment.dispatchEvent(new MouseEvent("mouseover", { bubbles: true }));
                 segment.dispatchEvent(new MouseEvent("click", { bubbles: true }));
 

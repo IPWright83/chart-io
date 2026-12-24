@@ -59,7 +59,7 @@ describe("GroupedColumn", () => {
                 });
 
                 jest.spyOn(store, "dispatch");
-                testMouseOver(container, 'path[data-shape="rect"]', onMouseOver, expectedDatum);
+                testMouseOver(container, "rect", onMouseOver, expectedDatum);
 
                 const dispatchCalls = (store.dispatch as jest.Mock).mock.calls.map((c) => c[0].type);
 
@@ -84,7 +84,7 @@ describe("GroupedColumn", () => {
                 });
 
                 jest.spyOn(store, "dispatch");
-                testMouseExit(container, 'path[data-shape="rect"]', onMouseOut, expectedDatum);
+                testMouseExit(container, "rect", onMouseOut, expectedDatum);
 
                 const dispatchCalls = (store.dispatch as jest.Mock).mock.calls.map((c) => c[0].type);
 
@@ -114,7 +114,7 @@ describe("GroupedColumn", () => {
                 });
 
                 jest.spyOn(store, "dispatch");
-                testMouseClick(container, 'path[data-shape="rect"]', onClick, expectedDatum);
+                testMouseClick(container, "rect", onClick, expectedDatum);
             });
         });
 

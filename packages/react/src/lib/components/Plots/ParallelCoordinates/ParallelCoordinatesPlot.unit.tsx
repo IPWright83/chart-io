@@ -38,7 +38,7 @@ describe("ParallelCoordinatesPlot", () => {
 
             await wait();
 
-            expect(container.querySelectorAll("path.parallel-coordinates-line").length).toBe(data.length);
+            expect(container.querySelectorAll("polyline.parallel-coordinates-line").length).toBe(data.length);
         });
 
         it("should leave out rows with a missing value on any dimension, warning once", async () => {
@@ -62,7 +62,7 @@ describe("ParallelCoordinatesPlot", () => {
 
             await wait();
 
-            expect(container.querySelectorAll("path.parallel-coordinates-line").length).toBe(data.length);
+            expect(container.querySelectorAll("polyline.parallel-coordinates-line").length).toBe(data.length);
 
             const warningCalls = warnSpy.mock.calls.filter((call) => `${call[0]}`.includes("W011"));
             expect(warningCalls.length).toBe(1);
@@ -115,7 +115,7 @@ describe("ParallelCoordinatesPlot", () => {
 
                 jest.spyOn(store, "dispatch");
 
-                testMouseOver(container, "path.parallel-coordinates-line", onMouseOver, data[0]);
+                testMouseOver(container, "polyline.parallel-coordinates-line", onMouseOver, data[0]);
 
                 const dispatchCalls = (store.dispatch as jest.Mock).mock.calls.map((c) => c[0].type);
                 expect(dispatchCalls).toEqual(
@@ -131,7 +131,7 @@ describe("ParallelCoordinatesPlot", () => {
                     data,
                 });
 
-                await testMouseClick(container, "path.parallel-coordinates-line", onClick, data[0]);
+                await testMouseClick(container, "polyline.parallel-coordinates-line", onClick, data[0]);
             });
 
             it("does not fire mouseover/click for a row a brush has filtered out", async () => {
@@ -163,7 +163,7 @@ describe("ParallelCoordinatesPlot", () => {
                     store,
                 });
 
-                const line = container.querySelector("path.parallel-coordinates-line");
+                const line = container.querySelector("polyline.parallel-coordinates-line");
                 fireEvent.mouseOver(line);
                 fireEvent.click(line);
 

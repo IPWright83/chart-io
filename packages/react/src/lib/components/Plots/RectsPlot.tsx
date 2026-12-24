@@ -1,4 +1,4 @@
-import { chartSelectors, d3, IState } from "@chart-io/core";
+import { chartSelectors, d3, IState, shapeElement } from "@chart-io/core";
 
 import React from "react";
 import { useSelector } from "react-redux";
@@ -79,6 +79,7 @@ export function RectsPlot<T>({
 }: IRectsPlotProps<T>) {
     const chartWidth = useSelector((s: IState) => chartSelectors.dimensions.width(s));
     const chartHeight = useSelector((s: IState) => chartSelectors.dimensions.height(s));
+    const theme = useSelector((s: IState) => chartSelectors.theme(s));
     const animationDuration = useSelector((s: IState) => chartSelectors.animationDuration(s));
 
     useRender(() => {
@@ -91,8 +92,7 @@ export function RectsPlot<T>({
 
         const enter = join
             .enter()
-            .append("path")
-            .attr("data-shape", "rect")
+            .append(shapeElement("rect", theme.shape))
             .attr("class", className)
             .attr("x", (item) => x(item) + width(item) / 2)
             .attr("y", (item) => y(item) + height(item) / 2)

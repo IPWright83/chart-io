@@ -1,9 +1,13 @@
+import { d3 } from "../d3";
+import type { IShapeStyle } from "../types";
 import { getCanvasShapeStyle, setCanvasShapeStyle } from "./canvasShapeStyle";
 import { createStyledShape, getShapeSeed, getStyledShape, isShapeStyled, resolveSketchStyle } from "./createStyledShape";
 import { readShapeGeometry } from "./geometry";
-import { applyShapeStyle, observeShapes } from "./observeShapes";
+import type { IShapeType } from "./geometry";
+import { applyShapeStyle, getShapePath, observeShapes } from "./observeShapes";
 import { circlePath, polygonPath, rectPath } from "./paths";
 import { renderCanvasPath, renderStyledShape } from "./renderStyledShape";
+import { shapeCorners, shapeElement } from "./shapeElement";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 
@@ -227,6 +231,17 @@ describe("shapes", () => {
             expect(shape.stroke.length).toBeGreaterThan(0);
         });
 
+        it("draws the outline once when there is little roughness", () => {
+            const line = { type: "polyline" as const, points: [[0, 0], [50, 50]] as Array<[number, number]> };
+            const strokes = (roughness: number) => {
+                const shape = createStyledShape(line, { sketch: { roughness } }, { filled: false, seed: 1 });
+                return shape.stroke.match(/M/g).length;
+            };
+
+            expect(strokes(0)).toBe(1);
+            expect(strokes(1)).toBe(2);
+        });
+
         it("skips sketching shapes too small to draw", () => {
             const shape = createStyledShape({ ...rect, height: 0 }, { sketch: true }, { filled: true, seed: 1 });
             expect(shape.d).toBe("");
@@ -314,12 +329,6 @@ describe("shapes", () => {
     });
 
     describe("applyShapeStyle", () => {
-        it("writes the plain path for a rect", () => {
-            const node = createShape({ "data-shape": "rect", x: 0, y: 0, width: 10, height: 20 }, { fill: "red" });
-            applyShapeStyle(node, undefined);
-            expect(node.getAttribute("d")).toBe("M0,0h10v20h-10Z");
-        });
-
         it("writes a rounded path", () => {
             const node = createShape(
                 { "data-shape": "rect", x: 0, y: 0, width: 10, height: 20, "data-corners": "top" },
@@ -329,7 +338,7 @@ describe("shapes", () => {
             expect(node.getAttribute("d")).toBe(rectPath(0, 0, 10, 20, "top", 2));
         });
 
-        it("strokes sketched filled shapes in their fill color, and restores the stroke afterwards", () => {
+        it("strokes sketched filled shapes in their fill color", () => {
             const node = createShape(
                 { "data-shape": "rect", x: 0, y: 0, width: 10, height: 20 },
                 { fill: "red", stroke: "blue" },
@@ -338,11 +347,6 @@ describe("shapes", () => {
             applyShapeStyle(node, { sketch: true });
             expect(node.style.stroke).toBe("red");
             expect(node.style.getPropertyValue("fill-opacity")).toBe("0");
-
-            applyShapeStyle(node, undefined);
-            expect(node.style.stroke).toBe("blue");
-            expect(node.style.getPropertyValue("fill-opacity")).toBe("");
-            expect(node.getAttribute("d")).toBe("M0,0h10v20h-10Z");
         });
 
         it("keeps the fill visible for solid sketches", () => {
@@ -351,24 +355,43 @@ describe("shapes", () => {
             expect(node.style.getPropertyValue("fill-opacity")).toBe("");
         });
 
-        it("sketches paths written by the plot, and restores them", () => {
+        it("sketches the original path each time, rather than its own sketch", () => {
+            const style = { sketch: true };
             const node = createShape({ "data-shape": "path", d: "M0,0L50,50L100,0" }, { fill: "none", stroke: "red" });
 
-            applyShapeStyle(node, { sketch: true });
-            expect(node.getAttribute("d")).not.toBe("M0,0L50,50L100,0");
+            applyShapeStyle(node, style);
+            const sketched = node.getAttribute("d");
+            expect(sketched).not.toBe("M0,0L50,50L100,0");
             expect(node.style.stroke).toBe("red");
 
-            applyShapeStyle(node, undefined);
-            expect(node.getAttribute("d")).toBe("M0,0L50,50L100,0");
+            // e.g. the plot changes the color of the line
+            node.style.setProperty("stroke", "blue");
+            applyShapeStyle(node, style);
+            expect(node.getAttribute("d")).toBe(sketched);
+        });
+
+        it("provides the original path for plots to animate from", () => {
+            const node = createShape({ "data-shape": "path", d: "M0,0L50,50" }, { fill: "none", stroke: "red" });
+            expect(getShapePath(node)).toBe("M0,0L50,50");
+
+            applyShapeStyle(node, { sketch: true });
+            expect(getShapePath(node)).toBe("M0,0L50,50");
+
+            node.setAttribute("d", "M0,0L10,10");
+            expect(getShapePath(node)).toBe("M0,0L10,10");
         });
 
         it("picks up new paths written by the plot", () => {
+            const style = { sketch: true };
             const node = createShape({ "data-shape": "path", d: "M0,0L50,50" }, { fill: "none", stroke: "red" });
-            applyShapeStyle(node, { sketch: true });
+            applyShapeStyle(node, style);
 
             node.setAttribute("d", "M0,0L10,10");
-            applyShapeStyle(node, undefined);
-            expect(node.getAttribute("d")).toBe("M0,0L10,10");
+            applyShapeStyle(node, style);
+
+            const geometry = { type: "path" as const, d: "M0,0L10,10" };
+            const expected = createStyledShape(geometry, style, { filled: false, seed: getShapeSeed(node) });
+            expect(node.getAttribute("d")).toBe(expected.d);
         });
 
         it("ignores nodes that aren't shapes", () => {
@@ -386,8 +409,8 @@ describe("shapes", () => {
             const existing = createShape({ "data-shape": "rect", x: 0, y: 0, width: 10, height: 10 }, { fill: "red" });
             root.appendChild(existing);
 
-            const observer = observeShapes(root, () => undefined);
-            expect(existing.getAttribute("d")).toBe("M0,0h10v10h-10Z");
+            const disconnect = observeShapes(root, { cornerRadius: 2 });
+            expect(existing.getAttribute("d")).toBe(rectPath(0, 0, 10, 10, "all", 2));
 
             const added = createShape({ "data-shape": "circle", cx: 5, cy: 5, r: 5 }, { fill: "red" });
             root.appendChild(added);
@@ -396,32 +419,63 @@ describe("shapes", () => {
 
             existing.setAttribute("height", "20");
             await flush();
-            expect(existing.getAttribute("d")).toBe("M0,0h10v20h-10Z");
+            expect(existing.getAttribute("d")).toBe(rectPath(0, 0, 10, 20, "all", 2));
 
-            observer.disconnect();
+            disconnect();
             existing.setAttribute("height", "30");
             await flush();
-            expect(existing.getAttribute("d")).toBe("M0,0h10v20h-10Z");
+            expect(existing.getAttribute("d")).toBe(rectPath(0, 0, 10, 20, "all", 2));
 
             root.remove();
         });
+    });
 
-        it("re-styles every shape when refreshed", () => {
+    describe("shapeElement", () => {
+        const append = (parent: Element, type: IShapeType, style?: IShapeStyle) =>
+            d3.select(parent).append(shapeElement(type, style)).node() as Element;
+
+        it.each(["rect", "circle", "polygon", "polyline", "path"] as const)("creates a plain %s without a style", (type) => {
+            const node = append(document.createElementNS(SVG_NS, "g"), type);
+
+            expect(node.tagName).toBe(type);
+            expect(node.namespaceURI).toBe(SVG_NS);
+            expect(node.hasAttribute("data-shape")).toBe(false);
+        });
+
+        it("creates a path when the style changes the shape", () => {
+            const node = append(document.createElementNS(SVG_NS, "g"), "circle", { sketch: true });
+
+            expect(node.tagName).toBe("path");
+            expect(node.getAttribute("data-shape")).toBe("circle");
+        });
+
+        it("keeps primitives that the style doesn't change", () => {
             const root = document.createElementNS(SVG_NS, "g");
-            const node = createShape({ "data-shape": "rect", x: 0, y: 0, width: 10, height: 10 }, { fill: "red" });
-            root.appendChild(node);
 
-            let style = undefined;
-            const observer = observeShapes(root, () => style);
-            style = { cornerRadius: 2 };
-            observer.refresh();
+            expect(append(root, "rect", { cornerRadius: 4 }).tagName).toBe("path");
+            expect(append(root, "circle", { cornerRadius: 4 }).tagName).toBe("circle");
+        });
 
-            expect(node.getAttribute("d")).toBe(rectPath(0, 0, 10, 10, "all", 2));
-            observer.disconnect();
+        it("uses the namespace of the parent, as canvas layers aren't SVG", () => {
+            expect(append(document.createElement("custom"), "rect").nodeName).toBe("RECT");
+        });
+    });
+
+    describe("shapeCorners", () => {
+        it("is only set when corners are rounded", () => {
+            expect(shapeCorners(undefined, "top")).toBeNull();
+            expect(shapeCorners({ sketch: true }, "top")).toBeNull();
+            expect(shapeCorners({ cornerRadius: 4 }, "top")).toBe("top");
         });
     });
 
     describe("canvas rendering", () => {
+        const points: Array<[number, number]> = [
+            [0, 0],
+            [50, 50],
+            [100, 0],
+        ];
+
         function createContext() {
             const calls: string[] = [];
             const context = {
@@ -506,16 +560,27 @@ describe("shapes", () => {
             const { context, calls } = createContext();
             setCanvasShapeStyle(context.canvas, { sketch: true });
 
-            renderCanvasPath(context, "line", "M0,0L50,50L100,0", { stroke: "red", strokeWidth: 2 });
+            renderCanvasPath(context, "line", d3.line(), points, { stroke: "red", strokeWidth: 2 });
 
             expect(calls).toContain("stroke");
             expect(calls).toContain("bezierCurveTo");
             expect(context.lineWidth).toBe(2);
         });
 
+        it("draws paths directly to the canvas without a style", () => {
+            const { context, calls } = createContext();
+
+            renderCanvasPath(context, "line", d3.line(), points, { stroke: "red", strokeWidth: 2 }, [5, 6]);
+
+            expect(calls).toEqual(["save", "translate(5,6)", "beginPath", "moveTo", "lineTo", "lineTo", "stroke", "restore"]);
+            expect(context.lineWidth).toBe(2);
+        });
+
         it("skips empty paths", () => {
             const { context, calls } = createContext();
-            renderCanvasPath(context, "line", null, { stroke: "red" });
+            setCanvasShapeStyle(context.canvas, { sketch: true });
+
+            renderCanvasPath(context, "line", d3.line(), [], { stroke: "red" });
             expect(calls).toHaveLength(0);
         });
     });

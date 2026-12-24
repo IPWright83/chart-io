@@ -1,4 +1,11 @@
-import { chartSelectors, d3, ensureNoNegativeValues, ensureValuesAreUnique, IState } from "@chart-io/core";
+import {
+    chartSelectors,
+    d3,
+    ensureNoNegativeValues,
+    ensureValuesAreUnique,
+    IState,
+    shapeElement,
+} from "@chart-io/core";
 import type { IColor, IDatum, IOnClick, IOnMouseOut, IOnMouseOver } from "@chart-io/core";
 
 import React, { useMemo } from "react";
@@ -163,7 +170,7 @@ export function FunnelBase({
         // D3 data join
         const join = d3
             .select(layer.current)
-            .selectAll<SVGPathElement, IDatum>(".funnel-segment")
+            .selectAll<SVGPolygonElement, IDatum>(".funnel-segment")
             .data(rows, (d) => `${d[category]}`);
 
         // Exit segments
@@ -172,8 +179,7 @@ export function FunnelBase({
         // Enter segments, collapsed to a zero-width vertical line so they grow outwards into place
         const enter = join
             .enter()
-            .append("path")
-            .attr("data-shape", "polygon")
+            .append(shapeElement("polygon", theme.shape))
             .attr("class", "funnel-segment")
             .attr("points", (d) => {
                 const { y0, y1 } = layoutByKey.get(`${d[category]}`);

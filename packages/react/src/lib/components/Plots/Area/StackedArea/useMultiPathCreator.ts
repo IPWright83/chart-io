@@ -1,5 +1,5 @@
-import { d3 } from "@chart-io/core";
-import type { IScale } from "@chart-io/core";
+import { d3, shapeElement } from "@chart-io/core";
+import type { IScale, IShapeStyle } from "@chart-io/core";
 import { useEffect } from "react";
 
 /**
@@ -11,6 +11,7 @@ import { useEffect } from "react";
  * @param  xScale     The d3 scale for the x axis
  * @param  yScale     The d3 scale for the y axis
  * @param  canvas     If a canvas is provided this will supress the path creator in a React hook safe way
+ * @param  shapeStyle The shape style from the theme
  */
 export function useMultiPathCreator(
     layer: React.MutableRefObject<Element>,
@@ -18,7 +19,8 @@ export function useMultiPathCreator(
     ys: string[],
     xScale: IScale,
     yScale: IScale,
-    canvas: HTMLCanvasElement
+    canvas: HTMLCanvasElement,
+    shapeStyle?: IShapeStyle,
 ) {
     useEffect(() => {
         // Ensure that we've got the SVG group to render to
@@ -65,8 +67,7 @@ export function useMultiPathCreator(
         join.exit().remove();
 
         join.enter()
-            .append("path")
-            .attr("data-shape", "path")
+            .append(shapeElement("path", shapeStyle))
             .datum((d) => d)
             .attr("class", "area")
             // @ts-ignore: TODO: Not sure how to fix this

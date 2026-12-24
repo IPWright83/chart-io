@@ -127,7 +127,7 @@ export const OnADataPoint = {
     render: () => <DatumMenuDemo />,
     play: async ({ canvasElement }) => {
         await wait(300);
-        const bar = canvasElement.querySelector("path.bar");
+        const bar = canvasElement.querySelector("rect.bar");
         fireEvent.click(bar, { bubbles: true, clientX: 300, clientY: 150 });
     },
 };

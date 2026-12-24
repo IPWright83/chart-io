@@ -18,7 +18,7 @@ describe("Treemap", () => {
 
         await wait();
 
-        expect(container.querySelectorAll("path.treemap-cell").length).toBe(3);
+        expect(container.querySelectorAll("rect.treemap-cell").length).toBe(3);
     });
 
     it("should show a breadcrumb once zoomed in, when both zoomable and breadcrumb are set", async () => {
@@ -39,7 +39,7 @@ describe("Treemap", () => {
 
         expect(container.querySelector(".zoom-breadcrumb")).toBeNull();
 
-        const firstCell = container.querySelector("path.treemap-cell");
+        const firstCell = container.querySelector("rect.treemap-cell");
         firstCell.dispatchEvent(new MouseEvent("click", { bubbles: true }));
 
         await wait();

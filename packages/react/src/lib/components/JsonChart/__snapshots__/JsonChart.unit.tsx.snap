@@ -804,30 +804,24 @@ exports[`JsonChart should create empty template correctly 1`] = `
         class="g-plot scatter"
         clip-path="url(#clip-path-0000)"
       >
-        <path
+        <circle
           class="scatter-point"
           cx="30"
           cy="30"
-          d="M30,30A0,0 0 1 0 30,30A0,0 0 1 0 30,30Z"
-          data-shape="circle"
           r="0"
           style="stroke: rgb(107, 135, 154); fill: rgba(153, 193, 220, 0.7); opacity: 0.7;"
         />
-        <path
+        <circle
           class="scatter-point"
           cx="400"
           cy="250"
-          d="M400,250A0,0 0 1 0 400,250A0,0 0 1 0 400,250Z"
-          data-shape="circle"
           r="0"
           style="stroke: rgb(107, 135, 154); fill: rgba(153, 193, 220, 0.7); opacity: 0.7;"
         />
-        <path
+        <circle
           class="scatter-point"
           cx="770"
           cy="470"
-          d="M770,470A0,0 0 1 0 770,470A0,0 0 1 0 770,470Z"
-          data-shape="circle"
           r="0"
           style="stroke: rgb(107, 135, 154); fill: rgba(153, 193, 220, 0.7); opacity: 0.7;"
         />
@@ -836,30 +830,24 @@ exports[`JsonChart should create empty template correctly 1`] = `
         class="g-plot scatter"
         clip-path="url(#clip-path-0000)"
       >
-        <path
+        <circle
           class="scatter-point"
           cx="30"
           cy="470"
-          d="M30,470A0,0 0 1 0 30,470A0,0 0 1 0 30,470Z"
-          data-shape="circle"
           r="0"
           style="stroke: rgb(176, 107, 99); fill: rgba(252, 153, 142, 0.7); opacity: 0.7;"
         />
-        <path
+        <circle
           class="scatter-point"
           cx="400"
           cy="250"
-          d="M400,250A0,0 0 1 0 400,250A0,0 0 1 0 400,250Z"
-          data-shape="circle"
           r="0"
           style="stroke: rgb(176, 107, 99); fill: rgba(252, 153, 142, 0.7); opacity: 0.7;"
         />
-        <path
+        <circle
           class="scatter-point"
           cx="770"
           cy="30"
-          d="M770,30A0,0 0 1 0 770,30A0,0 0 1 0 770,30Z"
-          data-shape="circle"
           r="0"
           style="stroke: rgb(176, 107, 99); fill: rgba(252, 153, 142, 0.7); opacity: 0.7;"
         />

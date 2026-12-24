@@ -27,14 +27,9 @@ const theme = {
 | ------------------------- | ----------------- | ----------- | ----------------------------------------------------------------------------------------------------------------------------------- |
 | `cornerRadius`            | number            | `0`         | Rounds the corners of rectangles & polygons (e.g. columns, bars, treemap cells, funnel segments) and pie/donut slices               |
 | `sketch`                  | boolean \| object | `false`     | Gives every shape a hand-drawn look. Set to `true` for the defaults below, or an object to configure it                             |
-| `sketch.roughness`        | number            | `1`         | How rough the lines are. `0` is a perfect line, higher values are messier                                                           |
-| `sketch.bowing`           | number            | `1`         | How much lines curve between their points                                                                                           |
-| `sketch.fillStyle`        | string            | `"hachure"` | How shapes are filled: `"hachure"`, `"solid"`, `"zigzag"`, `"cross-hatch"`, `"dots"`, `"dashed"` or `"zigzag-line"`                 |
-| `sketch.hachureGap`       | number            | `4`         | The gap between fill lines                                                                                                          |
-| `sketch.hachureAngle`     | number            | `-41`       | The angle of the fill lines, in degrees                                                                                             |
-| `sketch.fillWeight`       | number            | `1`         | The width of the fill lines                                                                                                         |
-| `sketch.strokeWidth`      | number            | `1`         | The width of the outline of filled shapes                                                                                           |
-| `sketch.disableMultiStroke` | boolean         | `false`     | Draws each outline once rather than twice                                                                                           |
+| `sketch.roughness`        | number            | `1`         | How rough the lines are. `0` is crisp and straight, higher values are increasingly wobbly. Outlines are drawn twice from `0.5`      |
+| `sketch.fillStyle`        | string            | `"hachure"` | How shapes are filled: `"hachure"` (diagonal lines), `"solid"`, `"zigzag"`, `"cross-hatch"`, `"dots"`, `"dashed"` or `"zigzag-line"` |
+| `sketch.strokeWidth`      | number            | `1`         | The width of the outline and fill lines of filled shapes. Thicker fill lines are spaced further apart                               |
 
 Columns and bars only round the end away from the axis, and stacked columns & bars only round the end of the outermost segment. Donuts use the theme's `cornerRadius` unless they're given their own.
 
@@ -42,15 +37,23 @@ Sketches are seeded per shape, so a shape keeps the same sketch between renders 
 
 ## Writing your own plots
 
-Plots don't need to know about styles. Draw shapes as a `<path>` with a `data-shape` attribute and their usual geometry attributes, and the shape is styled for you (including through transitions):
+Append shapes using `shapeElement`, and set their usual geometry attributes. The shape is then styled for you (including through transitions):
 
-| `data-shape` | Geometry attributes                                                              |
+```tsx
+import { shapeElement } from "@chart-io/core";
+
+selection.append(shapeElement("rect", theme.shape)).attr("class", "my-plot").attr("x", 0).attr("width", 10);
+```
+
+This adds the primitive you asked for (e.g. a `<rect>`), unless the theme's style changes how that shape looks. In that case it's a `<path data-shape="rect">`, which is drawn from the same attributes. As the element can be either, select it by its class rather than its tag.
+
+| Shape        | Geometry attributes                                                              |
 | ------------ | -------------------------------------------------------------------------------- |
 | `rect`       | `x`, `y`, `width`, `height` and optionally `data-corners` (`all`, `none`, `top`, `bottom`, `left` or `right`) |
 | `circle`     | `cx`, `cy`, `r`                                                                  |
 | `polygon`    | `points`                                                                         |
 | `polyline`   | `points` (stroked rather than filled)                                            |
-| `path`       | `d`                                                                              |
+| `path`       | `d` (use `getShapePath` to read it back, as styles replace it)                   |
 
 ## Examples
 

@@ -149,7 +149,7 @@ export const Basic = {
     x: "Unit Price",
     y: "Item Type",
   },
-  play: createSVGTest("path.bar", { clientX: 107, clientY: 396 }),
+  play: createSVGTest("rect.bar", { clientX: 107, clientY: 396 }),
 };
 
 export const Color = {
@@ -195,7 +195,7 @@ export const Stacked = {
     x2: "Unit Cost",
     stacked: true,
   },
-  play: createSVGTest("path.bar", { clientX: 107, clientY: 396 }),
+  play: createSVGTest("rect.bar", { clientX: 107, clientY: 396 }),
 };
 
 export const Grouped = {
@@ -206,5 +206,5 @@ export const Grouped = {
     x2: "Unit Cost",
     grouped: true,
   },
-  play: createSVGTest("path.bar", { clientX: 107, clientY: 396 }),
+  play: createSVGTest("rect.bar", { clientX: 107, clientY: 396 }),
 };

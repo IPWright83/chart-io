@@ -37,14 +37,14 @@ export type IResolvedSketchStyle = Required<ISketchStyle>;
 
 const DEFAULT_SKETCH: IResolvedSketchStyle = {
     roughness: 1,
-    bowing: 1,
     fillStyle: "hachure",
-    hachureGap: 4,
-    hachureAngle: -41,
-    fillWeight: 1,
     strokeWidth: 1,
-    disableMultiStroke: false,
 };
+
+/**
+ * Below this roughness a second stroke would sit almost exactly on top of the first, so only one is drawn
+ */
+const MIN_MULTI_STROKE_ROUGHNESS = 0.5;
 
 /**
  * Resolves the sketch settings for a shape style, applying defaults
@@ -192,13 +192,11 @@ export function createStyledShape(
     const options = {
         seed,
         roughness: sketch.roughness,
-        bowing: sketch.bowing,
+        bowing: sketch.roughness,
         fillStyle: sketch.fillStyle,
-        hachureGap: sketch.hachureGap,
-        hachureAngle: sketch.hachureAngle,
-        fillWeight: sketch.fillWeight,
+        fillWeight: sketch.strokeWidth,
         strokeWidth: sketch.strokeWidth,
-        disableMultiStroke: sketch.disableMultiStroke,
+        disableMultiStroke: sketch.roughness < MIN_MULTI_STROKE_ROUGHNESS,
         // Any color will do; only the geometry of the generated paths is used
         fill: filled ? "#000" : undefined,
     };
