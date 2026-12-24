@@ -118,6 +118,7 @@ export function StackedAreaBase({
             .duration(animationDuration)
             .ease(d3.easeCubicInOut)
             .attrTween("d", function (d) {
+                // Animate from the path we drew, as a shape style may have replaced `d` (e.g. with a sketch)
                 const previous = getShapePath(this as Element);
                 // @ts-ignore: TODO: Not sure how to fix this
                 const current = areaShape(d);

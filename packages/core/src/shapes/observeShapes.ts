@@ -83,6 +83,7 @@ export function applyShapeStyle(node: Element, style: IShapeStyle) {
     const filled = fill !== "none" && fill !== "transparent" && !(type === "path" && !fill);
     const shape = getStyledShape(node, geometry, style, filled);
 
+    // We're about to replace the plot's `d`, so remember it to style (or animate) from next time
     if (geometry.type === "path") {
         paths.set(node, { original: geometry.d, styled: shape.d });
     }

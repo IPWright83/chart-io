@@ -184,6 +184,7 @@ export function RadialAreaBase({
             .transition("radial-area")
             .duration(animationDuration)
             .attrTween("d", function () {
+                // Animate from the path we drew, as a shape style may have replaced `d` (e.g. with a sketch).
                 // Nothing to animate from on the very first render - jump straight to the final shape
                 const previous = getShapePath(this) || current;
                 return interpolateMultiPath(previous, current);
