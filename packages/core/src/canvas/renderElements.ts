@@ -1,5 +1,7 @@
 import { d3 } from "../d3";
 import { logWarning } from "../utils";
+import { getCanvasShapeStyle, isShapeStyled, renderStyledShape } from "../shapes";
+import type { IShapeType } from "../shapes";
 import type { IColor } from "../types";
 
 import { renderArc } from "./renderArc";
@@ -32,11 +34,22 @@ export function renderElements(
     // accessing the color
     let index = 0;
 
+    // The shape style (e.g. rounded or sketched) the canvas should be drawn with
+    const shapeStyle = getCanvasShapeStyle(context.canvas);
+
     join.each((d, i, elements) => {
         const node = elements[i];
         const overrideColor = colors ? colors[index++] : null;
 
-        switch (node.nodeName) {
+        // Plots only use a `data-shape` for shapes affected by the shape style (see `shapeElement`)
+        const shapeType = node.getAttribute("data-shape") as IShapeType | null;
+        if (isShapeStyled(shapeStyle, shapeType)) {
+            renderStyledShape(context, node, shapeStyle, overrideColor);
+            return;
+        }
+
+        // The virtual (hit-testing) canvas has no shape style, so draws those shapes as their primitive
+        switch (shapeType?.toUpperCase() ?? node.nodeName) {
             case "CIRCLE":
                 renderCircle(context, node, overrideColor);
                 break;

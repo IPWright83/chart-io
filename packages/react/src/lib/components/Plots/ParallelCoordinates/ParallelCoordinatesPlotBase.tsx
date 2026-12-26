@@ -1,4 +1,4 @@
-import { chartSelectors, d3, IState } from "@chart-io/core";
+import { chartSelectors, d3, IState, shapeElement } from "@chart-io/core";
 import type { IColor, IDatum, IOnClick, IOnMouseOut, IOnMouseOver, IValue } from "@chart-io/core";
 
 import React, { useCallback } from "react";
@@ -181,7 +181,11 @@ export function ParallelCoordinatesPlotBase({
 
         join.exit().remove();
 
-        const enter = join.enter().append("polyline").attr("class", "parallel-coordinates-line").style("fill", "none");
+        const enter = join
+            .enter()
+            .append(shapeElement("polyline", theme.shape))
+            .attr("class", "parallel-coordinates-line")
+            .style("fill", "none");
 
         const update = enter
             .merge(join as any)

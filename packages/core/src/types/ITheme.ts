@@ -1,4 +1,5 @@
 import type { IColor } from "./IColor";
+import type { IShapeStyle } from "./IShapeStyle";
 
 /**
  * Used to represent the general theme of charts
@@ -233,4 +234,9 @@ export interface ITheme {
          */
         border: IColor;
     };
+    /**
+     * Configures how the shapes of every plot are drawn, such as rounded corners or a
+     * hand-drawn "sketch" look. Leave undefined for plain geometric shapes.
+     */
+    shape?: IShapeStyle;
 }

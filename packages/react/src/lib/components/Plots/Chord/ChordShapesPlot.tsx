@@ -1,4 +1,4 @@
-import { chartSelectors, d3, IState } from "@chart-io/core";
+import { chartSelectors, d3, IState, shapeElement } from "@chart-io/core";
 
 import React from "react";
 import { useSelector } from "react-redux";
@@ -100,7 +100,7 @@ export function ChordShapesPlot({
 
         const groupEnter = groupJoin
             .enter()
-            .append("path")
+            .append(shapeElement("path", theme.shape))
             .attr("class", "chord-group")
             .attr("data-path-type", "arc")
             .attr("transform", `translate(${cx}, ${cy})`)
@@ -148,7 +148,7 @@ export function ChordShapesPlot({
 
         const ribbonEnter = ribbonJoin
             .enter()
-            .append("path")
+            .append(shapeElement("path", theme.shape))
             .attr("class", "chord-ribbon")
             .attr("data-path-type", "ribbon")
             .attr("transform", `translate(${cx}, ${cy})`)
