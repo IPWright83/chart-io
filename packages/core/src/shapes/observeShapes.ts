@@ -30,6 +30,49 @@ export const SHAPE_ATTRIBUTES = [
  */
 const paths = new WeakMap<Element, { original: string; styled: string }>();
 
+const SVG_NS = "http://www.w3.org/2000/svg";
+
+/**
+ * A decorative, non-interactive copy of each solid-filled sketch's hand-drawn outline (see `ensureOutline`)
+ */
+const outlines = new WeakMap<Element, SVGPathElement>();
+
+/**
+ * Gets (creating it if needed) the element used to draw a solid-filled sketch's hand-drawn outline on top
+ * of its fill, keeping it immediately after the shape so it paints over the fill.
+ *
+ * Rough's hand-drawn retrace of a shape's outline only roughly follows its exact boundary. For simple
+ * convex shapes that's invisible, but for a shape with a hole (e.g. a donut) or a concave boundary (e.g. a
+ * chord ribbon) it can cross the real boundary, so filling it together with the exact shape in one SVG path
+ * (as a single `fill` + `stroke` paint, the only way to draw a shape with one `<path>`) can wrongly cut into
+ * or add to the visible fill. Canvas avoids this by filling the exact shape and stroking the sketched
+ * outline as two separate operations; this draws them as two elements instead, to match.
+ */
+function ensureOutline(element: SVGElement): SVGPathElement {
+    let outline = outlines.get(element);
+
+    if (!outline) {
+        outline = document.createElementNS(SVG_NS, "path");
+        outline.setAttribute("fill", "none");
+        outline.style.setProperty("pointer-events", "none");
+        outlines.set(element, outline);
+    }
+
+    if (outline.previousSibling !== element) {
+        element.parentNode?.insertBefore(outline, element.nextSibling);
+    }
+
+    return outline;
+}
+
+/**
+ * Removes the decorative outline element created by `ensureOutline`, if there is one
+ */
+function removeOutline(element: Element) {
+    outlines.get(element)?.remove();
+    outlines.delete(element);
+}
+
 /**
  * Gets the path a plot drew, before any shape style was applied. Plots should use this rather than reading the `d`
  * attribute when they animate from the current path, otherwise they would animate from the sketched lines.
@@ -83,27 +126,61 @@ export function applyShapeStyle(node: Element, style: IShapeStyle) {
     const filled = fill !== "none" && fill !== "transparent" && !(type === "path" && !fill);
     const shape = getStyledShape(node, geometry, style, filled);
 
+    // A solid fill is drawn as the shape's exact (un-sketched) geometry, with the sketched outline drawn
+    // separately on top, purely decoratively. See `ensureOutline` for why these can't be one SVG path.
+    const written = shape.sketched && filled && shape.solidFill ? shape.fill : shape.d;
+
     // We're about to replace the plot's `d`, so remember it to style (or animate) from next time
     if (geometry.type === "path") {
-        paths.set(node, { original: geometry.d, styled: shape.d });
+        paths.set(node, { original: geometry.d, styled: written });
     }
+
+    if (shape.sketched && filled && shape.solidFill) {
+        if (node.getAttribute("d") !== shape.fill) {
+            node.setAttribute("d", shape.fill);
+        }
+
+        element.style.removeProperty("stroke");
+        element.style.removeProperty("stroke-width");
+        element.style.removeProperty("stroke-linecap");
+        element.style.removeProperty("stroke-linejoin");
+        element.style.removeProperty("fill-opacity");
+
+        const outline = ensureOutline(element);
+        if (outline.getAttribute("d") !== shape.d) {
+            outline.setAttribute("d", shape.d);
+        }
+
+        // Path shapes (e.g. arcs & ribbons) are drawn relative to a center, applied as a `transform`
+        const transform = node.getAttribute("transform");
+        if (transform) {
+            outline.setAttribute("transform", transform);
+        } else {
+            outline.removeAttribute("transform");
+        }
+
+        setStyle(outline, "stroke", fill || "black");
+        setStyle(outline, "stroke-width", `${resolveSketchStyle(style).strokeWidth}`);
+        setStyle(outline, "stroke-linecap", "round");
+        setStyle(outline, "stroke-linejoin", "round");
+        return;
+    }
+
+    removeOutline(element);
 
     if (node.getAttribute("d") !== shape.d) {
         node.setAttribute("d", shape.d);
     }
 
     // Sketched filled shapes draw their outline and fill lines (e.g. hachure) in the shape's color, with rounded
-    // line ends. The fill region is still present (for mouse events) but only visible with a solid fill.
-    // Unfilled shapes (e.g. lines & links) keep their own stroke.
+    // line ends. The fill region is still present (for mouse events) but stays invisible (patterned fills, e.g.
+    // hachure, are drawn by their lines, not their fill). Unfilled shapes (e.g. lines & links) keep their own stroke.
     if (shape.sketched && filled) {
         setStyle(element, "stroke-linecap", "round");
         setStyle(element, "stroke-linejoin", "round");
         setStyle(element, "stroke", fill || "black");
         setStyle(element, "stroke-width", `${resolveSketchStyle(style).strokeWidth}`);
-
-        if (!shape.solidFill) {
-            setStyle(element, "fill-opacity", "0");
-        }
+        setStyle(element, "fill-opacity", "0");
     }
 }
 
@@ -137,6 +214,7 @@ function collect(node: Node, nodes: Set<Element>) {
 export function observeShapes(root: Element, style: IShapeStyle): () => void {
     const observer = new MutationObserver((records) => {
         const nodes = new Set<Element>();
+        const removed = new Set<Element>();
 
         records.forEach((record) => {
             if (record.type === "attributes") {
@@ -146,8 +224,13 @@ export function observeShapes(root: Element, style: IShapeStyle): () => void {
                 }
             } else {
                 record.addedNodes.forEach((node) => collect(node, nodes));
+                record.removedNodes.forEach((node) => collect(node, removed));
             }
         });
+
+        // A removed shape's decorative outline (see `ensureOutline`) is its own element, so it isn't removed
+        // along with it
+        removed.forEach((node) => !node.isConnected && removeOutline(node));
 
         nodes.forEach((node) => node.isConnected && applyShapeStyle(node, style));
     });
