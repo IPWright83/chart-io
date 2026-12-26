@@ -1,4 +1,4 @@
-import { chartActions, createStore, eventActions } from "@chart-io/core";
+import { chartActions, createStore, eventActions, themes } from "@chart-io/core";
 import { d3 } from "@chart-io/core";
 
 import { act, render } from "@testing-library/react";
@@ -26,6 +26,45 @@ describe("StackedArea", () => {
     };
 
     describe("using SVG", () => {
+        it("should keep every series when solid sketched areas update", async () => {
+            const store = createStore();
+            const shape = { sketch: { fillStyle: "solid" as const } };
+
+            const { container } = render(
+                <Provider store={store}>
+                    <svg>
+                        <StackedArea x="x" ys={["y", "y2"]} />
+                    </svg>
+                </Provider>,
+            );
+
+            act(() => {
+                store.dispatch(chartActions.setTheme({ ...themes.light, shape }));
+                store.dispatch(chartActions.setAnimationDuration(0));
+                store.dispatch(chartActions.setScales({ fields: ["x"], scale: scales.x }));
+                store.dispatch(chartActions.setScales({ fields: ["y", "y2"], scale: scales.y }));
+                store.dispatch(chartActions.setChartData(data));
+            });
+            await wait(100);
+
+            const getAreas = () =>
+                Array.from(container.querySelectorAll<SVGPathElement>("path.area")).map((node) => ({
+                    fill: node.style.fill,
+                    d: node.getAttribute("d"),
+                }));
+            const before = getAreas();
+
+            act(() => {
+                store.dispatch(chartActions.setChartData(data.map((d) => ({ ...d, y: d.y + 2, y2: d.y2 + 3 }))));
+            });
+            await wait(100);
+            const after = getAreas();
+
+            expect(after).toHaveLength(2);
+            expect(after.map(({ fill }) => fill)).toEqual(before.map(({ fill }) => fill));
+            after.forEach(({ d }, i) => expect(d).not.toBe(before[i].d));
+        });
+
         it("should render correctly", async () => {
             const { asFragment } = await renderChart({
                 children: <StackedArea x="x" ys={["y", "y2"]} />,

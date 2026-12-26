@@ -355,6 +355,40 @@ describe("shapes", () => {
             expect(node.style.getPropertyValue("fill-opacity")).toBe("");
         });
 
+        it("keeps the plot's own fill opacity for solid sketches", () => {
+            const style = { sketch: { fillStyle: "solid" as const } };
+            const node = createShape(
+                { "data-shape": "rect", x: 0, y: 0, width: 10, height: 0 },
+                { fill: "red", "fill-opacity": "0.15" },
+            );
+
+            // Too small to sketch at first, e.g. a column animating in
+            applyShapeStyle(node, style);
+            expect(node.style.getPropertyValue("fill-opacity")).toBe("0.15");
+
+            node.setAttribute("height", "20");
+            applyShapeStyle(node, style);
+            expect(node.style.getPropertyValue("fill-opacity")).toBe("0.15");
+        });
+
+        it("draws the outline of solid sketches with the shape's opacity", () => {
+            const style = { sketch: { fillStyle: "solid" as const } };
+            const root = document.createElementNS(SVG_NS, "g");
+            const node = createShape(
+                { "data-shape": "rect", x: 0, y: 0, width: 10, height: 20 },
+                { fill: "red", opacity: "0.7" },
+            );
+            root.appendChild(node);
+
+            applyShapeStyle(node, style);
+            const outline = node.nextSibling as SVGPathElement;
+            expect(outline.style.opacity).toBe("0.7");
+
+            node.style.setProperty("opacity", "1");
+            applyShapeStyle(node, style);
+            expect(outline.style.opacity).toBe("1");
+        });
+
         it("sketches the original path each time, rather than its own sketch", () => {
             const style = { sketch: true };
             const node = createShape({ "data-shape": "path", d: "M0,0L50,50L100,0" }, { fill: "none", stroke: "red" });
@@ -426,6 +460,28 @@ describe("shapes", () => {
             await flush();
             expect(existing.getAttribute("d")).toBe(rectPath(0, 0, 10, 20, "all", 2));
 
+            root.remove();
+        });
+
+        it("moves the outline of a solid sketch along with its shape", async () => {
+            const root = document.createElementNS(SVG_NS, "g");
+            document.body.appendChild(root);
+
+            const node = createShape(
+                { "data-shape": "path", d: "M0,0L50,50L0,50Z", transform: "translate(10, 10)" },
+                { fill: "red" },
+            );
+            root.appendChild(node);
+
+            const disconnect = observeShapes(root, { sketch: { fillStyle: "solid" } });
+            const outline = node.nextSibling as SVGPathElement;
+            expect(outline.getAttribute("transform")).toBe("translate(10, 10)");
+
+            node.setAttribute("transform", "translate(20, 10)");
+            await flush();
+            expect(outline.getAttribute("transform")).toBe("translate(20, 10)");
+
+            disconnect();
             root.remove();
         });
     });

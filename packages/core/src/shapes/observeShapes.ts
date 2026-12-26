@@ -21,6 +21,7 @@ export const SHAPE_ATTRIBUTES = [
     "d",
     "fill",
     "style",
+    "transform",
 ];
 
 /**
@@ -144,7 +145,6 @@ export function applyShapeStyle(node: Element, style: IShapeStyle) {
         element.style.removeProperty("stroke-width");
         element.style.removeProperty("stroke-linecap");
         element.style.removeProperty("stroke-linejoin");
-        element.style.removeProperty("fill-opacity");
 
         const outline = ensureOutline(element);
         if (outline.getAttribute("d") !== shape.d) {
@@ -163,6 +163,7 @@ export function applyShapeStyle(node: Element, style: IShapeStyle) {
         setStyle(outline, "stroke-width", `${resolveSketchStyle(style).strokeWidth}`);
         setStyle(outline, "stroke-linecap", "round");
         setStyle(outline, "stroke-linejoin", "round");
+        setStyle(outline, "opacity", element.style.getPropertyValue("opacity"));
         return;
     }
 
@@ -180,7 +181,12 @@ export function applyShapeStyle(node: Element, style: IShapeStyle) {
         setStyle(element, "stroke-linejoin", "round");
         setStyle(element, "stroke", fill || "black");
         setStyle(element, "stroke-width", `${resolveSketchStyle(style).strokeWidth}`);
-        setStyle(element, "fill-opacity", "0");
+
+        // Check the style rather than `shape.solidFill`, which is also false for shapes too small to sketch. Those
+        // must keep the plot's own fill opacity, ready for when they grow (e.g. columns animating in).
+        if (resolveSketchStyle(style).fillStyle !== "solid") {
+            setStyle(element, "fill-opacity", "0");
+        }
     }
 }
 
