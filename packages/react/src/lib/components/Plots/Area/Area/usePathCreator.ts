@@ -1,5 +1,5 @@
-import { d3 } from "@chart-io/core";
-import type { IScale } from "@chart-io/core";
+import { d3, shapeElement } from "@chart-io/core";
+import type { IScale, IShapeStyle } from "@chart-io/core";
 import { useEffect } from "react";
 
 /**
@@ -11,6 +11,7 @@ import { useEffect } from "react";
  * @param  xScale     The d3 scale for the x axis
  * @param  yScale     The d3 scale for the y axis
  * @param  canvas     If a canvas is provided this will supress the path creator in a React hook safe way
+ * @param  shapeStyle The shape style from the theme
  */
 export function usePathCreator(
     layer: React.MutableRefObject<Element>,
@@ -18,7 +19,8 @@ export function usePathCreator(
     y: string,
     xScale: IScale,
     yScale: IScale,
-    canvas: HTMLCanvasElement
+    canvas: HTMLCanvasElement,
+    shapeStyle?: IShapeStyle,
 ) {
     useEffect(() => {
         // Ensure that we've got the SVG group to render to
@@ -49,7 +51,7 @@ export function usePathCreator(
         // Only ever add the path once on first render when
         // we've got the minimum bits required
         d3.select(current)
-            .append("path")
+            .append(shapeElement("path", shapeStyle))
             .datum([
                 { [x]: xScale.domain()[0], [y]: yScale.domain()[0] },
                 { [x]: xScale.domain()[xScale.domain().length - 1], [y]: yScale.domain()[0] },

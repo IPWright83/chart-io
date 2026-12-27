@@ -1,4 +1,4 @@
-import { chartSelectors, d3, IState } from "@chart-io/core";
+import { chartSelectors, d3, IState, shapeElement } from "@chart-io/core";
 
 import React from "react";
 import { useSelector } from "react-redux";
@@ -87,6 +87,7 @@ export function NodesPlot<T>({
 }: INodesPlotProps<T>) {
     const width = useSelector((s: IState) => chartSelectors.dimensions.width(s));
     const height = useSelector((s: IState) => chartSelectors.dimensions.height(s));
+    const theme = useSelector((s: IState) => chartSelectors.theme(s));
     const animationDuration = useSelector((s: IState) => chartSelectors.animationDuration(s));
 
     useRender(() => {
@@ -99,7 +100,7 @@ export function NodesPlot<T>({
 
         const enter = join
             .enter()
-            .append("circle")
+            .append(shapeElement("circle", theme.shape))
             .attr("class", className)
             .attr("cx", (item) => cx(item))
             .attr("cy", (item) => cy(item))

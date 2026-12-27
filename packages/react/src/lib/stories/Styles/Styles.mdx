@@ -1,0 +1,65 @@
+import { Meta, Canvas } from "@storybook/blocks";
+import * as StyleStories from "./Styles.stories";
+
+<Meta of={StyleStories} />
+
+# Styles
+
+Styles change the look of the shapes in every chart (columns, bars, slices, points, lines, areas, links...) at once. They're set on the theme's `shape` property, so they apply to every plot, whether it renders to SVG or to a Canvas (`useCanvas`).
+
+```tsx
+import { themes } from "@chart-io/react";
+
+const theme = {
+    ...themes.light,
+    shape: {
+        cornerRadius: 6,
+        sketch: { fillStyle: "hachure", roughness: 1 },
+    },
+};
+
+<XYChart theme={theme} {...props} />;
+```
+
+## Schema
+
+| Property                  | Type              | Default     | Description                                                                                                                         |
+| ------------------------- | ----------------- | ----------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `cornerRadius`            | number            | `0`         | Rounds the corners of rectangles & polygons (e.g. columns, bars, treemap cells, funnel segments) and pie/donut slices               |
+| `sketch`                  | boolean \| object | `false`     | Gives every shape a hand-drawn look. Set to `true` for the defaults below, or an object to configure it                             |
+| `sketch.roughness`        | number            | `1`         | How rough the lines are. `0` is crisp and straight, higher values are increasingly wobbly. Outlines are drawn twice from `0.5`      |
+| `sketch.fillStyle`        | string            | `"hachure"` | How shapes are filled: `"hachure"` (diagonal lines), `"solid"`, `"zigzag"`, `"cross-hatch"`, `"dots"`, `"dashed"` or `"zigzag-line"` |
+| `sketch.strokeWidth`      | number            | `1`         | The width of the outline and fill lines of filled shapes. Thicker fill lines are spaced further apart                               |
+
+Columns and bars only round the end away from the axis, and stacked columns & bars only round the end of the outermost segment. Donuts use the theme's `cornerRadius` unless they're given their own.
+
+Sketches are seeded per shape, so a shape keeps the same sketch between renders and animates smoothly as data changes.
+
+## Writing your own plots
+
+Append shapes using `shapeElement`, and set their usual geometry attributes. The shape is then styled for you (including through transitions):
+
+```tsx
+import { shapeElement } from "@chart-io/core";
+
+selection.append(shapeElement("rect", theme.shape)).attr("class", "my-plot").attr("x", 0).attr("width", 10);
+```
+
+This adds the primitive you asked for (e.g. a `<rect>`), unless the theme's style changes how that shape looks. In that case it's a `<path data-shape="rect">`, which is drawn from the same attributes. As the element can be either, select it by its class rather than its tag.
+
+| Shape        | Geometry attributes                                                              |
+| ------------ | -------------------------------------------------------------------------------- |
+| `rect`       | `x`, `y`, `width`, `height` and optionally `data-corners` (`all`, `none`, `top`, `bottom`, `left` or `right`) |
+| `circle`     | `cx`, `cy`, `r`                                                                  |
+| `polygon`    | `points`                                                                         |
+| `polyline`   | `points` (stroked rather than filled)                                            |
+| `path`       | `d` (use `getShapePath` to read it back, as styles replace it)                   |
+
+## Examples
+
+<Canvas of={StyleStories.Plain} />
+<Canvas of={StyleStories.Rounded} />
+<Canvas of={StyleStories.Sketch} />
+<Canvas of={StyleStories.SketchSolid} />
+<Canvas of={StyleStories.SketchRounded} />
+<Canvas of={StyleStories.SketchDark} />

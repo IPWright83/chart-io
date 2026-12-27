@@ -16,3 +16,4 @@ export * from "./Geo";
 export * from "./WordCloud";
 export * from "./ParallelCoordinates";
 export * from "./Sankey";
+export * from "./Heatmap";

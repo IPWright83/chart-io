@@ -21,6 +21,13 @@ export interface IContextMenuContext {
 }
 
 /**
+ * A sub-action shown as one mini segment of a parent item's outer band - see
+ * `IContextMenuItem.activeSegments`. Its `label` is shown as a tooltip, its `icon` in the middle
+ * of the mini segment, and its `onSelect` called when that mini segment is clicked
+ */
+export type IContextMenuSubItem = Omit<IContextMenuItem, "activeSegments">;
+
+/**
  * A single, pluggable action shown as a segment of a `<ContextMenu>`
  */
 export interface IContextMenuItem {
@@ -35,6 +42,15 @@ export interface IContextMenuItem {
      * sized automatically to fit. See `contextMenuIcons` for a ready-made set
      */
     icon: string;
+
+    /**
+     * Sub-actions shown as mini segments in an extra ring band just outside this segment's own arc
+     * while it's hovered (and hidden on mouseleave) - one entry per mini segment, each selectable in
+     * its own right (e.g. the two axes a pivot could collapse to). An item with `activeSegments` acts
+     * purely as a parent: clicking its own wedge does nothing, only clicking one of these does. Omit
+     * for no outer band
+     */
+    activeSegments?: IContextMenuSubItem[];
 
     /**
      * Renders the segment in a disabled state and prevents it from being selected. Useful for

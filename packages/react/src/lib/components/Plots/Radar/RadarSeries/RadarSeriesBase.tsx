@@ -1,4 +1,4 @@
-import { chartSelectors, d3, ensureValuesAreUnique, IState } from "@chart-io/core";
+import { chartSelectors, d3, ensureValuesAreUnique, IState, shapeElement } from "@chart-io/core";
 import type { IColor, ILabeller, IOnClick, IOnMouseOut, IOnMouseOver, IValue } from "@chart-io/core";
 
 import React, { useMemo } from "react";
@@ -205,13 +205,11 @@ export function RadarSeriesBase({
         // Exit elements
         join.exit().remove();
 
-        // Enter elements - a single "shape" polygon, plus one "marker" circle per point. The
-        // element is created in the parent's own namespace (rather than always assuming SVG),
-        // since in Canvas mode the "layer" is a detached, non-namespaced HTML element instead
+        // Enter elements - a single "shape" polygon, plus one "marker" circle per point
         const enter = join
             .enter()
-            .append(function (this: Element, d) {
-                return document.createElementNS(this.namespaceURI, d.type === "shape" ? "polygon" : "circle");
+            .append(function (this: Element, d): Element {
+                return shapeElement(d.type === "shape" ? "polygon" : "circle", theme.shape).call(this);
             })
             .attr("class", (d) => `radar-element radar-${d.type}`);
 

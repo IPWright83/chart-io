@@ -1,6 +1,6 @@
 import { chartActions, chartSelectors } from "../store/chart";
 import type { IDispatch, IState } from "../store/types";
-import type { IContextMenuContext, IContextMenuItem } from "../types";
+import type { IContextMenuContext, IContextMenuItem, IContextMenuSubItem } from "../types";
 
 import { contextMenuIcons } from "./icons";
 
@@ -63,17 +63,55 @@ export function createToggleLegendAction(state: IState): IContextMenuItem {
 }
 
 /**
- * Placeholder for pivoting a heatmap-style plot between column/row/grid orientations. There's no
- * store concept of a pivot to dispatch to yet, so this just logs - replace `onSelect` with a real
- * dispatch once one exists
+ * Switches a pivotable chart (currently `<Heatmap>`) between the full grid and each axis collapsed
+ * into a single cumulative linear scale, fully wired up to the store via `chartActions.setPivot`.
+ * Disabled unless a chart has opted in via `pivotable`, since there's nothing to pivot otherwise.
+ *
+ * Acts purely as a parent: hovering it reveals two mini segments (see
+ * `IContextMenuItem.activeSegments`) - "rows" (collapse the x-axis) and "columns" (collapse the
+ * y-axis) - and clicking one of those switches straight to that layout. Clicking the "Pivot" wedge
+ * itself does nothing. Whichever layout is already showing swaps its mini segment for a cancel icon
+ * that returns to the full grid instead, since re-selecting the current layout would be a no-op
+ * @param  state     The current Redux state, used to read whether pivoting is enabled and the
+ *                    current pivot
  * @return           The "Pivot" `<ContextMenu>` item
  */
-export function createPivotAction(): IContextMenuItem {
+export function createPivotAction(state: IState): IContextMenuItem {
+    const pivotable = chartSelectors.pivotable(state);
+    const pivot = chartSelectors.pivot(state);
+
+    const toGrid: IContextMenuSubItem = {
+        id: "pivot-grid",
+        label: "Pivot: grid",
+        icon: contextMenuIcons.pivotCancel,
+        disabled: !pivotable,
+        onSelect: (dispatch: IDispatch) => dispatch(chartActions.setPivot(undefined)),
+    };
+
+    const toRows: IContextMenuSubItem = {
+        id: "pivot-rows",
+        label: "Pivot: rows",
+        icon: contextMenuIcons.pivotRows,
+        disabled: !pivotable,
+        onSelect: (dispatch: IDispatch) => dispatch(chartActions.setPivot("x")),
+    };
+
+    const toColumns: IContextMenuSubItem = {
+        id: "pivot-columns",
+        label: "Pivot: columns",
+        icon: contextMenuIcons.pivotColumns,
+        disabled: !pivotable,
+        onSelect: (dispatch: IDispatch) => dispatch(chartActions.setPivot("y")),
+    };
+
     return {
         id: "pivot",
         label: "Pivot",
         icon: contextMenuIcons.pivot,
-        onSelect: () => console.debug("[ContextMenu] 'Pivot' isn't wired up to anything yet"),
+        activeSegments: [pivot === "x" ? toGrid : toRows, pivot === "y" ? toGrid : toColumns],
+        disabled: !pivotable,
+        // Never called by `<ContextMenu>` - an item with `activeSegments` only selects via one of them
+        onSelect: () => {},
     };
 }
 
@@ -152,7 +190,7 @@ export function getDefaultBackgroundItems(state: IState): IContextMenuItem[] {
     return [
         createResetZoomAction(state),
         createResetFiltersAction(state),
-        createPivotAction(),
+        createPivotAction(state),
         createDrawPolygonAction(),
         createToggleLegendAction(state),
     ];
@@ -161,11 +199,14 @@ export function getDefaultBackgroundItems(state: IState): IContextMenuItem[] {
 /**
  * A default set of items suited to a menu opened on a specific datum, e.g. wired up to a plot's
  * left-click handler - "Hide data point" is fully wired up (see `createHideDataPointAction`);
- * "Focus data point"/"Add annotation" are placeholders - see each action's own docs
+ * "Focus data point"/"Add annotation" are placeholders - see each action's own docs. "Pivot" is the
+ * same action (and store state) the background menu uses - included here too since a pivotable
+ * chart's cells are themselves the data points a left-click would open this menu on
+ * @param  state     The current Redux state, passed through to `createPivotAction`
  * @return           A default set of per-datum `<ContextMenu>` items
  */
-export function getDefaultDatumItems(): IContextMenuItem[] {
-    return [createHideDataPointAction(), createFocusDataPointAction(), createAddAnnotationAction()];
+export function getDefaultDatumItems(state: IState): IContextMenuItem[] {
+    return [createHideDataPointAction(), createFocusDataPointAction(), createAddAnnotationAction(), createPivotAction(state)];
 }
 
 /**
@@ -176,5 +217,5 @@ export function getDefaultDatumItems(): IContextMenuItem[] {
  * @return           The default `<ContextMenu>` items for that context
  */
 export function getDefaultItems(state: IState, context?: IContextMenuContext): IContextMenuItem[] {
-    return context?.type === "datum" ? getDefaultDatumItems() : getDefaultBackgroundItems(state);
+    return context?.type === "datum" ? getDefaultDatumItems(state) : getDefaultBackgroundItems(state);
 }

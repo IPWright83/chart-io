@@ -1,4 +1,12 @@
-import { chartSelectors, d3, ensureBandwidth, getBandwidthAndOffset, IState } from "@chart-io/core";
+import {
+    chartSelectors,
+    d3,
+    ensureBandwidth,
+    getBandwidthAndOffset,
+    IState,
+    shapeCorners,
+    shapeElement,
+} from "@chart-io/core";
 import type { IColor, IDatum, IEventPlotProps, INumericValue, IValue } from "@chart-io/core";
 
 import { useSelector } from "react-redux";
@@ -86,7 +94,7 @@ export function GroupedBarBase({
         join.exit().remove();
         const enter = join
             .enter()
-            .append("rect")
+            .append(shapeElement("rect", theme.shape))
             .attr("class", "bar")
             .attr("y", (d) => yScale(d[y]) + y1Scale(d.key) - offset)
             .attr("x", xScale.range()[0] as number)
@@ -97,6 +105,8 @@ export function GroupedBarBase({
 
         const update = join
             .merge(enter)
+            // Only the end of the bar representing the value is rounded
+            .attr("data-corners", (d) => shapeCorners(theme.shape, Number(d.value) < 0 ? "left" : "right"))
             .on("mouseover", function (event, datum) {
                 // istanbul ignore next
                 if (!interactive) return;

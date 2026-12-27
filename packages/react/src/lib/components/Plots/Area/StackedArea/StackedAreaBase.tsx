@@ -1,4 +1,12 @@
-import { chartSelectors, d3, ensureNoScaleOverflow, interpolateMultiPath, IState } from "@chart-io/core";
+import {
+    chartSelectors,
+    d3,
+    ensureNoScaleOverflow,
+    getShapePath,
+    interpolateMultiPath,
+    IState,
+    renderCanvasPath,
+} from "@chart-io/core";
 import type { IColor, IEventPlotProps } from "@chart-io/core";
 
 import { useMemo } from "react";
@@ -49,7 +57,7 @@ export function StackedAreaBase({
     const sortedData = useMemo(() => data.toSorted((a, b) => d3.ascending(a[x], b[x])), [data, x]);
 
     // Used to create our initial path
-    useMultiPathCreator(layer, x, ys, xScale, yScale, canvas);
+    useMultiPathCreator(layer, x, ys, xScale, yScale, canvas, theme.shape);
     useLegendItems(ys, "line", showInLegend, colors);
 
     /* On future renders we want to update the path */
@@ -73,7 +81,6 @@ export function StackedAreaBase({
         // Handle Canvas rendering
         if (canvas) {
             const context = canvas.getContext("2d");
-            areaShape.context(context);
 
             // Create a join with a faux dom element to work out the areas we care about
             const join = d3.select(document.createElement("custom")).selectAll("path").data(stackedData);
@@ -86,15 +93,12 @@ export function StackedAreaBase({
                 fillColor.opacity = theme.series.opacity;
                 const strokeColor = fillColor.darker();
 
-                context.beginPath();
-
+                // Draw each series using the theme's shape style
                 // @ts-ignore: TODO: Not sure how to fix this
-                areaShape(d);
-
-                context.fillStyle = fillColor.toString();
-                context.strokeStyle = strokeColor.toString();
-                context.fill();
-                context.stroke();
+                renderCanvasPath(context, `area-${d.key}`, areaShape, d, {
+                    fill: fillColor.toString(),
+                    stroke: strokeColor.toString(),
+                });
             });
 
             return;
@@ -114,7 +118,8 @@ export function StackedAreaBase({
             .duration(animationDuration)
             .ease(d3.easeCubicInOut)
             .attrTween("d", function (d) {
-                const previous = d3.select(this).attr("d");
+                // Animate from the path we drew, as a shape style may have replaced `d` (e.g. with a sketch)
+                const previous = getShapePath(this as Element);
                 // @ts-ignore: TODO: Not sure how to fix this
                 const current = areaShape(d);
                 return interpolateMultiPath(previous, current);

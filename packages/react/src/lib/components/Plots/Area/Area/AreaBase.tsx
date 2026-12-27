@@ -1,4 +1,12 @@
-import { chartSelectors, d3, interpolateMultiPath, isNullOrUndefined, IState } from "@chart-io/core";
+import {
+    chartSelectors,
+    d3,
+    getShapePath,
+    interpolateMultiPath,
+    isNullOrUndefined,
+    IState,
+    renderCanvasPath,
+} from "@chart-io/core";
 import type { IPlotProps } from "@chart-io/core";
 
 import { useMemo } from "react";
@@ -51,7 +59,7 @@ export function AreaBase({
     useLegendItem(y, "line", showInLegend, fillColor);
 
     // Used to create our initial path
-    usePathCreator(layer, x, y, xScale, yScale, canvas);
+    usePathCreator(layer, x, y, xScale, yScale, canvas, theme.shape);
 
     /* On future renders we want to update the path */
     useRender(() => {
@@ -69,19 +77,15 @@ export function AreaBase({
         // Handle Canvas rendering
         if (canvas) {
             const context = canvas.getContext("2d");
-            areaShape.context(context);
 
-            // Clear and then re-render the path
+            // Clear and then re-render the path, using the theme's shape style
             context.clearRect(0, 0, width, height);
-            context.beginPath();
 
             // @ts-ignore: TODO: Not sure how to fix this
-            areaShape(sortedData);
-
-            context.fillStyle = fillColor.toString();
-            context.strokeStyle = strokeColor.toString();
-            context.fill();
-            context.stroke();
+            renderCanvasPath(context, "area", areaShape, sortedData, {
+                fill: fillColor.toString(),
+                stroke: strokeColor.toString(),
+            });
 
             // Note that because we've drawn directly to the canvas, there is no need
             // for us to use the canvas render loop
@@ -101,7 +105,8 @@ export function AreaBase({
             .transition("area")
             .duration(animationDuration)
             .attrTween("d", function (d) {
-                const previous = d3.select(this).attr("d");
+                // Animate from the path we drew, as a shape style may have replaced `d` (e.g. with a sketch)
+                const previous = getShapePath(this as Element);
                 // @ts-ignore: TODO: Not sure how to fix this
                 const current = areaShape(d);
                 return interpolateMultiPath(previous, current);

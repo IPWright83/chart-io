@@ -1,7 +1,7 @@
 {
   "name": "@chart-io/core",
   "private": false,
-  "version": "0.20.0",
+  "version": "0.22.0",
   "packageManager": "pnpm@8.10.2",
   "description": "@chart-io core rendering engine",
   "repository": "git@github.com:IPWright83/chart-io.git",
@@ -48,7 +48,9 @@
     "d3-timer": "^3.0.1",
     "d3-transition": "^3.0.1",
     "lodash": "^4.17.21",
+    "path-data-parser": "^0.1.0",
     "proxy-memoize": "^2.0.4",
+    "roughjs": "^4.6.6",
     "topojson-client": "^3.1.0",
     "uuid": "^9.0.0"
   },

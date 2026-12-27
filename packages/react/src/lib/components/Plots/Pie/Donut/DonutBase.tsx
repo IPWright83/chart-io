@@ -1,4 +1,4 @@
-import { chartSelectors, d3, ensureValuesAreUnique, IState } from "@chart-io/core";
+import { chartSelectors, d3, ensureValuesAreUnique, IState, shapeElement } from "@chart-io/core";
 import type { IColor, IDatum, IOnClick, IOnMouseOut, IOnMouseOver } from "@chart-io/core";
 
 import React, { useMemo } from "react";
@@ -43,7 +43,7 @@ export interface IDonutBaseProps {
     padAngle?: number;
     /**
      * The corner radius, in pixels, to apply to each slice
-     * @default 0
+     * @default The `cornerRadius` of the theme's `shape` style, or 0
      */
     cornerRadius?: number;
     /**
@@ -107,7 +107,7 @@ export function DonutBase({
     innerRadius = 0.6,
     outerRadius = 1,
     padAngle = 0.01,
-    cornerRadius = 0,
+    cornerRadius: cornerRadiusProp,
     sort = false,
     colors,
     showInLegend = true,
@@ -120,6 +120,7 @@ export function DonutBase({
     const width = useSelector((s: IState) => chartSelectors.dimensions.width(s));
     const height = useSelector((s: IState) => chartSelectors.dimensions.height(s));
     const theme = useSelector((s: IState) => chartSelectors.theme(s));
+    const cornerRadius = cornerRadiusProp ?? theme.shape?.cornerRadius ?? 0;
     const animationDuration = useSelector((s: IState) => chartSelectors.animationDuration(s));
 
     const palette = colors ?? theme.series.colors;
@@ -168,7 +169,7 @@ export function DonutBase({
         // Enter slices
         const enter = join
             .enter()
-            .append("path")
+            .append(shapeElement("path", theme.shape))
             .attr("class", "pie-slice")
             .attr("data-path-type", "arc")
             .attr("transform", `translate(${cx}, ${cy})`)
