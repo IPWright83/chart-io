@@ -61,7 +61,8 @@ export function useMultiPathCreator(
 
         // Only ever add the path once on first render when
         // we've got the minimum bits required
-        const join = d3.select(current).selectAll("path").data(stackedData);
+        // Select by class, as a shape style may have added its own paths to the layer (e.g. sketched outlines)
+        const join = d3.select(current).selectAll(".area").data(stackedData);
 
         // Clean up old paths
         join.exit().remove();

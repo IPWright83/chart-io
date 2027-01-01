@@ -108,7 +108,8 @@ export function StackedAreaBase({
             return;
         }
 
-        const join = d3.select(layer.current).selectAll("path").data(stackedData);
+        // Select by class, as a shape style may have added its own paths to the layer (e.g. sketched outlines)
+        const join = d3.select(layer.current).selectAll(".area").data(stackedData);
 
         join.style("fill", (d) => colorScale(d.key).toString())
             .style("stroke", (d) => d3.color(colorScale(d.key).toString()).darker().toString())
