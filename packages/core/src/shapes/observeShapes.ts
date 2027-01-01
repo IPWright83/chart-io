@@ -128,7 +128,7 @@ export function applyShapeStyle(node: Element, style: IShapeStyle) {
 
     // A solid fill is drawn as the shape's exact (un-sketched) geometry, with the sketched outline drawn
     // separately on top, purely decoratively. See `ensureOutline` for why these can't be one SVG path.
-    const written = shape.sketched && filled && shape.solidFill ? shape.fill : shape.d;
+    const written = shape.sketched && filled && shape.solidFill ? shape.fillPath : shape.d;
 
     // We're about to replace the plot's `d`, so remember it to style (or animate) from next time
     if (geometry.type === "path") {
@@ -136,8 +136,8 @@ export function applyShapeStyle(node: Element, style: IShapeStyle) {
     }
 
     if (shape.sketched && filled && shape.solidFill) {
-        if (node.getAttribute("d") !== shape.fill) {
-            node.setAttribute("d", shape.fill);
+        if (node.getAttribute("d") !== written) {
+            node.setAttribute("d", written);
         }
 
         element.style.removeProperty("stroke");

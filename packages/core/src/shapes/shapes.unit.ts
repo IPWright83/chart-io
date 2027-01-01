@@ -1,12 +1,12 @@
 import { d3 } from "../d3";
 import type { IShapeStyle } from "../types";
 import { getCanvasShapeStyle, setCanvasShapeStyle } from "./canvasShapeStyle";
-import { createStyledShape, getShapeSeed, getStyledShape, isShapeStyled, resolveSketchStyle } from "./createStyledShape";
+import { createStyledShape, getShapeSeed, getStyledShape, isShapeStyled, resolveSketchStyle, toSVGPath } from "./createStyledShape";
 import { readShapeGeometry } from "./geometry";
 import type { IShapeType } from "./geometry";
 import { applyShapeStyle, getShapePath, observeShapes } from "./observeShapes";
 import { circlePath, polygonPath, rectPath } from "./paths";
-import { renderCanvasPath, renderStyledShape } from "./renderStyledShape";
+import { renderCanvasPath, renderStyledShape, tracePath } from "./renderStyledShape";
 import { shapeCorners, shapeElement } from "./shapeElement";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
@@ -177,9 +177,9 @@ describe("shapes", () => {
 
         it("returns the plain path without a style", () => {
             const shape = createStyledShape(rect, undefined, { filled: true, seed: 1 });
-            expect(shape).toEqual({
-                fill: "M0,0h20v40h-20Z",
-                stroke: "M0,0h20v40h-20Z",
+            expect(shape).toMatchObject({
+                fill: ["M0,0h20v40h-20Z"],
+                stroke: ["M0,0h20v40h-20Z"],
                 d: "M0,0h20v40h-20Z",
                 sketched: false,
                 solidFill: false,
@@ -188,7 +188,7 @@ describe("shapes", () => {
 
         it("doesn't fill unfilled shapes", () => {
             const shape = createStyledShape(rect, undefined, { filled: false, seed: 1 });
-            expect(shape.fill).toBe("");
+            expect(shape.fill).toEqual([]);
         });
 
         it("sketches deterministically for a given seed", () => {
@@ -218,16 +218,25 @@ describe("shapes", () => {
 
             for (const fillStyle of ["solid", "hachure"] as const) {
                 const shape = createStyledShape(arc, { sketch: { fillStyle } }, { filled: true, seed: 1 });
-                expect(shape.fill).toBe(arc.d);
+                expect(shape.fill).toEqual([arc.d]);
                 expect(shape.d.startsWith(arc.d)).toBe(true);
             }
+        });
+
+        it("keeps rough's drawing operations for sketches, building the SVG path from them", () => {
+            const shape = createStyledShape(rect, { sketch: true }, { filled: true, seed: 1 });
+
+            expect(shape.stroke.length).toBeGreaterThan(0);
+            expect(shape.stroke.every((path) => typeof path !== "string")).toBe(true);
+            expect(shape.d).toBe(toSVGPath(shape.stroke));
+            expect(shape.d.startsWith("M")).toBe(true);
         });
 
         it("sketches lines without a fill", () => {
             const line = { type: "path" as const, d: "M0,0L50,50L100,0" };
             const shape = createStyledShape(line, { sketch: true }, { filled: false, seed: 1 });
 
-            expect(shape.fill).toBe("");
+            expect(shape.fill).toEqual([]);
             expect(shape.stroke.length).toBeGreaterThan(0);
         });
 
@@ -235,7 +244,7 @@ describe("shapes", () => {
             const line = { type: "polyline" as const, points: [[0, 0], [50, 50]] as Array<[number, number]> };
             const strokes = (roughness: number) => {
                 const shape = createStyledShape(line, { sketch: { roughness } }, { filled: false, seed: 1 });
-                return shape.stroke.match(/M/g).length;
+                return shape.d.match(/M/g).length;
             };
 
             expect(strokes(0)).toBe(1);
@@ -353,6 +362,19 @@ describe("shapes", () => {
             const node = createShape({ "data-shape": "rect", x: 0, y: 0, width: 10, height: 20 }, { fill: "red" });
             applyShapeStyle(node, { sketch: { fillStyle: "solid" } });
             expect(node.style.getPropertyValue("fill-opacity")).toBe("");
+        });
+
+        it("writes the fill & outline of solid sketches as separate SVG paths", () => {
+            const style = { sketch: { fillStyle: "solid" as const } };
+            const root = document.createElementNS(SVG_NS, "g");
+            const node = createShape({ "data-shape": "rect", x: 0, y: 0, width: 10, height: 20 }, { fill: "red" });
+            root.appendChild(node);
+            applyShapeStyle(node, style);
+
+            const shape = getStyledShape(node, readShapeGeometry(node), style, true);
+            expect(node.getAttribute("d")).toMatch(/^M[-\d]/);
+            expect(node.getAttribute("d")).toBe(toSVGPath(shape.fill));
+            expect((node.nextSibling as SVGPathElement).getAttribute("d")).toBe(shape.d);
         });
 
         it("sketches the original path each time, rather than its own sketch", () => {
@@ -574,6 +596,52 @@ describe("shapes", () => {
 
             expect(calls).toEqual(["save", "translate(5,6)", "beginPath", "moveTo", "lineTo", "lineTo", "stroke", "restore"]);
             expect(context.lineWidth).toBe(2);
+        });
+
+        it("traces rough's drawing operations directly", () => {
+            const { context, calls } = createContext();
+
+            tracePath(context, [
+                {
+                    type: "path",
+                    ops: [
+                        { op: "move", data: [0, 0] },
+                        { op: "lineTo", data: [10, 0] },
+                        { op: "bcurveTo", data: [10, 5, 5, 10, 0, 10] },
+                    ],
+                },
+            ]);
+
+            expect(calls).toEqual(["beginPath", "moveTo", "lineTo", "bezierCurveTo"]);
+        });
+
+        it("traces sketches exactly as their SVG path would be", () => {
+            const record = () => {
+                const points: number[][] = [];
+                const context = {
+                    beginPath: () => undefined,
+                    moveTo: (...args: number[]) => points.push(["M", ...args] as never),
+                    lineTo: (...args: number[]) => points.push(["L", ...args] as never),
+                    bezierCurveTo: (...args: number[]) => points.push(["C", ...args] as never),
+                    closePath: () => points.push(["Z"] as never),
+                } as unknown as CanvasRenderingContext2D;
+
+                return { context, points };
+            };
+
+            const shape = createStyledShape(
+                { type: "rect", x: 0, y: 0, width: 20, height: 40, corners: "top" },
+                { cornerRadius: 4, sketch: true },
+                { filled: true, seed: 3 },
+            );
+
+            const direct = record();
+            const parsed = record();
+            tracePath(direct.context, shape.stroke);
+            tracePath(parsed.context, shape.d);
+
+            expect(direct.points.length).toBeGreaterThan(0);
+            expect(direct.points).toEqual(parsed.points);
         });
 
         it("skips empty paths", () => {
